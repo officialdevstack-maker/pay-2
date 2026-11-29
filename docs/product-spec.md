@@ -1,6 +1,6 @@
 # Spurs Pay: product spec
 
-Status: product direction is a Google Pay-inspired consumer payments hub for Spurs and approved merchants. Spurs Wallet remains the sole balance and ledger owner. Wallet authorization, P2P, QR, rewards, bank-account linking, and card-provider contracts remain open decisions.
+Status: feature scope is a Google Pay-inspired consumer payments hub for Spurs and approved merchants. Spurs Wallet remains the sole balance and ledger owner. Wallet authorization, transfer/QR/rewards service contracts, bank-account linking, and card-provider treatment remain open decisions.
 
 ## 1. What Spurs Pay is
 

@@ -146,7 +146,7 @@ When you choose against a rule in this document, add a line here with the date, 
 | Date | Screen | Decision | Reason |
 | --- | --- | --- | --- |
 | 2026-11-14 | Foundations | Use 12 px control, 16 px card and 24 px sheet radii. | Match the design-system radius scale and distinguish controls, surfaces and floating layers. |
-| 2026-11-16 | Home | Show payment methods and recent payments; omit P2P search, people, send/add-money actions, and a customer balance. | Pay is the first-party checkout and payment-methods service; Wallet owns customer balances and funding UI. |
+| 2026-11-16 | Home | Initially show payment methods and recent payments; omit P2P search, people, send/add-money actions, and a customer balance. Superseded 2026-11-29. | Pay was scoped to checkout and payment methods at the time. The later consumer-hub direction reintroduces Wallet-backed balance and money actions without creating a Pay-owned balance. |
 | 2026-11-16 | Shell | The desktop rail is collapsible (240 ↔ 72) and its state lives in a cookie, not `localStorage`. | The server can render the correct width on first paint, so there is no layout jump. |
 | 2026-11-16 | Shell | Sign out appears in the desktop rail footer as well as in Settings. | It is one click on desktop, and Settings stays the home on mobile. |
 | 2026-11-16 | Payment methods | Use a single list surface for saved cards and the bank-transfer option, and hide Add payment method until tokenized card entry exists. | The app should stay neutral and route-safe, with no fake or disabled primaries before the secure card flow is approved. |
