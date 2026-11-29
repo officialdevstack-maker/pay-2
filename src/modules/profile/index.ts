@@ -8,6 +8,15 @@ import { payUsers } from '@/server/db/schema';
 
 export { contactHash, syncContacts } from './contacts';
 
+export async function getTag(userId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ tag: payUsers.tag })
+    .from(payUsers)
+    .where(eq(payUsers.id, userId))
+    .limit(1);
+  return row?.tag ?? null;
+}
+
 export async function setTag(userId: string, raw: string): Promise<string> {
   const checked = checkTag(raw);
   if (!checked.ok) throw new AppError('INVALID_TAG', checked.message, 422);

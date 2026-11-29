@@ -1,4 +1,4 @@
-import { CreditCard, ExternalLink } from 'lucide-react';
+import { AtSign, CreditCard, ExternalLink } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { AppearanceSetting } from '@/components/settings/appearance-setting';
 import { Avatar } from '@/components/ui/avatar';
@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { parseTheme, THEME_COOKIE } from '@/config/theme';
 import { env } from '@/env';
 import { requireUser } from '@/modules/identity';
+import { getTag } from '@/modules/profile';
 
 export const metadata = { title: 'Settings' };
 
@@ -18,6 +19,7 @@ export default async function SettingsPage() {
   const label = user.name ?? user.email ?? 'Your account';
   const accountsUrl = new URL(env.ACCOUNTS_ISSUER).origin;
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const tag = await getTag(user.id);
 
   return (
     <div className="space-y-6 pt-2">
@@ -34,6 +36,12 @@ export default async function SettingsPage() {
       </Card>
 
       <ListGroup>
+        <ListRow
+          leading={<AtSign aria-hidden="true" size={20} strokeWidth={1.75} className="text-muted" />}
+          title="Spurs tag"
+          subtitle={tag ? `@${tag}` : 'Choose a tag so people can find you'}
+          href="/settings/tag"
+        />
         <ListRow
           leading={<CreditCard aria-hidden="true" size={20} strokeWidth={1.75} className="text-muted" />}
           title="Payment methods"

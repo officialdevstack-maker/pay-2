@@ -156,6 +156,7 @@ Rules: no emoji, no "Great news", no exclamation marks. Carry our `SPY_` referen
 | Checklist heading | Finish setting up |
 | Email | Verify your email |
 | Payment methods | Add a payment method |
+| Spurs tag | Choose a Spurs tag |
 
 Do not show Pay PIN setup. Wallet owns Wallet PIN setup, recovery, and authorization. Use a recipient identifier only as defined by the approved transfer contract.
 

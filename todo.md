@@ -210,7 +210,7 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [x] Payment methods: Wallet availability, tokenized saved cards, bank transfer option; no Pay balance or Add money page
 - [ ] Checkout: responsive method selection and method-specific states
 - [ ] Activity and payment detail/receipt
-- [x] Settings: Accounts profile link, appearance, sign out; no Pay tag or PIN
+- [x] Settings: Accounts profile link, Spurs tag, appearance, sign out; no Pay PIN
 - [ ] Loading skeletons, empty states, and error states with safe retries; never show an optimistic payment success
 - [ ] Haptics on mobile, safe-area handling, 44px touch targets, reduced-motion support (partial: safe-area and reduced-motion done)
 - [ ] Accessibility: focus order, labels, contrast, screen-reader amounts ("two thousand naira")

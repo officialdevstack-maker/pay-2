@@ -239,6 +239,7 @@ Show a rewards summary and history only when backed by the rewards service. Labe
 │ Settings                 │
 │ Name from Accounts       │
 │ email@example.com        │
+│ Spurs tag                │
 │ Payment methods          │
 │ Manage in Spurs Accounts │
 │ Appearance               │
@@ -247,6 +248,7 @@ Show a rewards summary and history only when backed by the rewards service. Labe
 ```
 
 - Name and email are read-only and managed in Spurs Accounts.
+- The Spurs tag row links to `/settings/tag`. Unset users enter a tag and confirm it in a two-step flow; set tags are read-only because tags are permanent.
 - Appearance offers System, Light, and Dark.
 - Sign out is a form POST to `/auth/logout`.
 - Wallet PIN setup, change, and recovery belong to Wallet. Do not add a Pay PIN setting.

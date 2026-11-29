@@ -9,13 +9,19 @@ import { PageLayout } from '@/components/shell/page-layout';
 import { env } from '@/env';
 import { getHomeData } from '@/modules/dashboard';
 import { requireUser } from '@/modules/identity';
+import { getTag } from '@/modules/profile';
 
 export default async function HomePage() {
   const user = await requireUser();
   const data = await getHomeData({ id: user.id });
+  const tag = await getTag(user.id);
   const accountsUrl = new URL(env.ACCOUNTS_ISSUER).origin;
 
-  const setup: SetupItem[] = user.emailVerified ? [] : [{ label: 'Verify your email', href: accountsUrl }];
+  const needsTag = !tag && (data.features.send || data.features.request || data.features.scan);
+  const setup: SetupItem[] = [
+    ...(user.emailVerified ? [] : [{ label: 'Verify your email', href: accountsUrl }]),
+    ...(needsTag ? [{ label: 'Choose a Spurs tag', href: '/settings/tag?returnTo=/' }] : []),
+  ];
   const attention = data.methods.filter((method) => method.needsAttention).length;
 
   return (

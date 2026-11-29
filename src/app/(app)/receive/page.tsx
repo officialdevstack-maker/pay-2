@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { RotateCodeButton } from '@/components/receive/rotate-code-button';
 import { Banner } from '@/components/ui/banner';
@@ -55,7 +56,12 @@ export default async function ReceivePage() {
           <RotateCodeButton />
         </>
       ) : (
-        <Banner tone="info">Set a Spurs tag to get a code that people can scan.</Banner>
+        <Banner
+          tone="info"
+          action={<Link href="/settings/tag?returnTo=/receive" className="inline-flex min-h-11 items-center">Choose tag</Link>}
+        >
+          Set a Spurs tag to get a code that people can scan.
+        </Banner>
       )}
     </div>
   );

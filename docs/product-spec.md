@@ -198,6 +198,9 @@ The checkout contract must define stable `AppError` codes before the UI is built
 | `CHECKOUT_CANCELLED` | Explain that the checkout was cancelled and offer a return to the merchant. |
 | `SCAN_INVALID` | Explain that the code is not a Spurs payment and keep the customer on `/scan` with a safe paste retry. |
 | `TAG_REQUIRED` | Explain that the customer needs a Spurs tag before they can create or share a receive code. |
+| `INVALID_TAG` | Explain the tag shape or reserved-name rule that failed and keep the customer in the tag form. |
+| `TAG_TAKEN` | Explain that another customer already holds the tag and let them enter a different tag. |
+| `TAG_ALREADY_SET` | Explain that the customer's permanent tag is already set and return to the tag page or previous safe destination. |
 | `INTENT_NOT_FOUND` | Keep the customer in the Send flow and explain that the transfer could not be found. |
 | `INTENT_UNAVAILABLE` | Explain that the transfer is cancelled, expired or already sent. Do not start a duplicate transfer. |
 | Wallet unavailable or insufficient | Do not debit; offer another available payment method |
