@@ -3,7 +3,7 @@
 
 Every word a user reads follows these rules, including errors, notifications, empty states and receipts. Existing server messages are in the error catalogue in [product-spec.md](product-spec.md); checkout-specific codes and messages must be defined before the checkout UI is built. The UI shows server messages as they are.
 
-This guide covers Pay checkout and payment-method screens. Legacy P2P copy in retained transfer code is not Pay UI copy; review it separately before Wallet reuses it.
+This guide covers Pay's consumer money actions, activity, rewards, payment methods, and checkout. Use service-owned status and copy; do not make a transfer, request, reward, or Wallet action sound like a merchant checkout.
 
 ## 1. Voice
 
@@ -37,16 +37,16 @@ Pick one word and keep it.
 
 | Use | Not |
 | --- | --- |
-| Payment, paid | Transfer (for a checkout payment), transaction (in customer copy) |
+| Payment, transfer, request, reward | Transaction (in customer-facing labels) |
 | Payment method | Source, instrument |
-| Spurs Wallet | Pay wallet, Pay balance |
-| Bank transfer | Deposit, bank funding account |
+| Spurs Wallet, Wallet balance | Pay wallet, Pay balance |
+| Bank transfer, bank account | Deposit, bank funding account |
 | Card •••• 5438 | Full card number, PAN |
 | Payment reference | Transaction ID, ref no. |
 | Sign in, sign out | Log in, log out |
 | Receipt | Proof of payment |
 
-Use "Add money" only in the Wallet customer experience. Pay's payment methods and checkout do not expose an Add money screen.
+Use "Add money" for a Pay action only when it starts a Wallet-owned funding flow. Pay never owns or credits the balance itself.
 
 Internal terms never shown to users: ledger, idempotency, kobo, provider, suspense, webhook, step-up, merchant account.
 
@@ -87,8 +87,8 @@ Implementation: `src/lib/money.ts` gets `spokenNaira(kobo, { sign })`, covered b
 
 | Place | Label |
 | --- | --- |
-| Home primary | Add payment method |
-| Payment methods | Add card |
+| Home actions | Send, Request, Scan QR, Add money |
+| Payment methods | Add card, Link bank account |
 | Checkout method | Pay by bank transfer |
 | Checkout confirm | Pay ₦12,500.00 |
 | Payment result | Done, View receipt, Return to Spurs Store |
@@ -106,7 +106,7 @@ Show `error.message` from the API. The UI never rewrites it and never shows a co
 
 | Code | Server message | Added by the UI |
 | --- | --- | --- |
-| `INSUFFICIENT_FUNDS` | Insufficient balance. | Offer another eligible payment method; do not link to Pay Add money |
+| `INSUFFICIENT_FUNDS` | Insufficient balance. | Offer another eligible method; offer Add money only when Wallet confirms funding is available |
 | Checkout session expired | Contract code/message to define | Explain that checkout expired and provide a safe return to the requesting Spurs product |
 | Payment method unavailable | Contract code/message to define | Offer another eligible method |
 | Card authentication/decline | Provider-neutral mapped message | Offer a safe retry or another method |
@@ -132,18 +132,20 @@ One sentence that says what belongs here and what to do.
 
 | Screen | Copy |
 | --- | --- |
-| Home payments | No payments yet. |
-| Activity | No payments yet. |
+| Home activity | No activity yet. |
+| Activity | No activity yet. |
 | Payment methods | No payment methods yet. |
 
 ## 10. Notifications
 
-Titles are the fact. Bodies are the context. Pay notifications are created from server-confirmed checkout state.
+Titles are the fact. Bodies are the context. Money and reward notifications use server-confirmed state from the service that owns the action.
 
 | Type | Title | Body |
 | --- | --- | --- |
 | Payment completed | Payment of ₦12,500 confirmed | Spurs Store |
 | Payment reversed | Payment of ₦12,500 reversed | Spurs Store |
+| Transfer completed | ₦3,000 sent | Ada Okafor |
+| Request received | Ada Okafor requested ₦3,000 | Review the request |
 
 Rules: no emoji, no "Great news", no exclamation marks. Carry our `SPY_` reference in the receipt. Wallet funding notifications belong to Wallet. Email subjects use the title text.
 
@@ -153,9 +155,9 @@ Rules: no emoji, no "Great news", no exclamation marks. Carry our `SPY_` referen
 | --- | --- |
 | Checklist heading | Finish setting up |
 | Email | Verify your email |
-| Payment methods | Add payment method |
+| Payment methods | Add a payment method |
 
-Do not show Pay tag or PIN setup. Wallet owns Wallet PIN setup, recovery, and funding copy.
+Do not show Pay PIN setup. Wallet owns Wallet PIN setup, recovery, and authorization. Use a recipient identifier only as defined by the approved transfer contract.
 
 ## 12. Accessibility copy
 

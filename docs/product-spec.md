@@ -1,12 +1,12 @@
 # Spurs Pay: product spec
 
-Status: product direction set for Spurs first-party and approved external merchant checkout. Wallet debit ownership, PIN entry, merchant onboarding controls, and card-form provider treatment remain open decisions.
+Status: product direction is a Google Pay-inspired consumer payments hub for Spurs and approved merchants. Spurs Wallet remains the sole balance and ledger owner. Wallet authorization, P2P, QR, rewards, bank-account linking, and card-provider contracts remain open decisions.
 
 ## 1. What Spurs Pay is
 
-Spurs Pay is the payment-methods and hosted-checkout service for Spurs-owned products and approved outside merchants. A customer can pay with a Spurs Wallet balance, a saved card, or bank transfer. Pay creates and tracks payments for the merchant that requested checkout.
+Spurs Pay is a consumer payments hub and payment service for Spurs products and approved outside merchants. Customers can see their Spurs Wallet balance, send or request money, scan or show payment QR codes, pay merchants, manage payment methods, and review activity and rewards. Pay can also host checkout for Spurs-owned products and approved merchants.
 
-Spurs Wallet is a separate service. It owns Wallet balances, its user interface, and its PIN. Pay does not hold or display a customer balance of its own. Wallet uses Pay's authenticated service API to initiate card or bank-transfer funding into the Wallet product.
+Spurs Wallet remains a separate service and the source of truth for customer balances, funds movement, and PIN authorization. Pay may present Wallet information and request Wallet actions through authenticated APIs, but must never create a second balance or independently debit Wallet funds. A customer-facing Add money flow in Pay must use the Wallet funding contract.
 
 The first release serves Spurs products and approved external merchants. Spurs products use a private authenticated integration; external merchants use managed onboarding, scoped API credentials, signed payment webhooks, and settlement to their merchant accounts. Self-service merchant onboarding is not required for v1.
 
@@ -14,7 +14,7 @@ The first release serves Spurs products and approved external merchants. Spurs p
 
 | Person | Situation | What they need from the app |
 | --- | --- | --- |
-| **Customer** | Pays for a Spurs product on a phone or desktop | Recognise the product and amount, choose a payment method, and know the final outcome |
+| **Customer** | Uses Pay on a phone or desktop | Check Wallet funds, send/request money, scan/pay, manage methods, and understand every payment outcome |
 | **Wallet customer** | Adds funds to Spurs Wallet from the Wallet service | Funding instructions and a confirmed result in Wallet; Pay supplies the payment service behind the flow |
 | **Spurs product team** | Starts a purchase for a customer | A private, authenticated checkout contract and a reliable final payment status |
 | **External merchant** | Integrates checkout for its customers | Secure API credentials, clear integration guidance, signed payment notifications, and predictable settlement |
@@ -29,48 +29,54 @@ Primary device: mid-range Android over variable mobile data. Secondary: desktop 
 4. **Errors are directions.** Each error says what happened and what to do next.
 5. **Security that people can see.** Authentication, Wallet authorisation, and card authentication are explicit parts of checkout.
 6. **Spurs, not a vendor.** The customer never learns which payment provider is underneath (section 11).
-7. **One balance owner.** Spurs Wallet owns Wallet balances. Pay must not create a second customer balance or debit Wallet funds outside the agreed Wallet authorization contract.
+7. **One balance owner.** Spurs Wallet owns customer balances and authorizes Wallet debits. Pay may display the balance and provide entry points to Wallet actions, but cannot create a duplicate balance or ledger.
 
 ## 4. Scope for v1
 
 ### In
 
 - Sign in and out with Spurs Accounts
-- Home with a payment-method summary and recent payments
-- Payment methods: Spurs Wallet availability, tokenized saved cards, and bank transfer
-- Hosted checkout sessions launched by Spurs-owned products
-- Hosted checkout sessions launched by approved external merchants
+- Home with the available Spurs Wallet balance, clear money actions, recent activity, and rewards summary
+- Wallet balance and funding actions through Spurs Wallet APIs; Wallet remains the source of truth
+- Send and request money using an agreed Wallet/transfer contract
+- Scan or show QR codes for person-to-person and merchant payments
+- Merchant checkout for Spurs products and approved external merchants, including a QR-launched flow where supported
+- Payment methods: Spurs Wallet, tokenized saved cards, and verified bank accounts; bank transfer remains available where supported
+- Activity, details, and receipts for supported Pay actions, with authoritative status from their owning service
+- Rewards summary and history from the agreed rewards source
 - Managed external merchant onboarding, scoped API credentials, signed payment webhooks, and settlement
-- Payment status and receipt for completed, pending, failed, or reversed checkout attempts
-- Activity for payments made through Pay
 - Settings for Spurs account details, appearance, security information, and sign out
-- Authenticated service API used by Spurs Wallet to initiate and reconcile card or bank-transfer funding for the Wallet product
+- Authenticated APIs for Wallet funding, balance, authorization, and reconciliation
 
-### Out for v1
+### Out for the first web release
 
+- A Pay-owned customer balance, ledger, or PIN; Spurs Wallet owns these
+- Contactless NFC tap-to-pay; requires a native-app and payment-network/tokenization phase
+- Airtime, data, and bill payments
 - Self-service merchant onboarding or a merchant dashboard
-- A Pay-owned customer balance, Pay wallet PIN, or Pay top-up screen
-- Add money UI in Pay; Wallet owns its funding experience
-- P2P transfer, recipient search, `@tag`, request money, QR, and pay links in Pay's UI
-- Withdrawals or bank payouts from a Pay-owned customer balance
-- Airtime and data
+- Withdrawals from a Pay-owned balance
+- Any QR or rewards flow without a verified service contract and server-side status
 
-Existing transfer, recipient, and Pay-product wallet code is retained for reuse or migration. Its presence does not make those flows part of the Pay customer experience. Do not add them to Pay navigation or build new P2P UI here.
+Existing transfer, recipient, QR, and wallet code may be reused only after its contracts and security are verified against this product direction. Existing code does not by itself make a flow production-ready.
 
-Rule: **do not show disabled buttons for unbuilt features.** Hide a feature until its route and service contract work.
+Rule: **do not show disabled buttons for unbuilt features.** A capability appears in navigation only when its route and service contract work.
 
 ## 5. Information architecture
 
 ```
 Home                    /
+Send                    /send
+Request                 /request
+Scan / pay by QR        /scan
 Payment methods         /payment-methods
 Activity                /activity
   Payment detail        /activity/[reference]
+Rewards                 /rewards
 Settings                /settings
 Hosted checkout         /checkout/[id]
 ```
 
-The app navigation contains Home, Payment methods, Activity, and Settings. A tab appears only when its route exists. Checkout is opened by an authorized Spurs product or approved external merchant and is not a navigation tab. There is no `/add-money` or P2P `/pay` route in the Pay UI.
+The app is organized around Home, Pay actions, Activity, and Rewards, with payment methods and settings always reachable. The exact mobile navigation can be tuned during the redesign. A tab appears only when its route exists. Checkout is opened by an authorized Spurs product, approved merchant, or verified QR and is not a navigation tab.
 
 Auth routes (`/auth/*`, `/signed-out`) are outside the app shell and stay minimal. Wallet funding starts in Wallet and calls Pay's service API; it does not navigate to a Pay add-money page.
 
@@ -80,22 +86,22 @@ Auth routes (`/auth/*`, `/signed-out`) are outside the app shell and stay minima
 
 1. The customer app uses Spurs Accounts and maps the Accounts subject to its customer record. Whether an external merchant's checkout requires a Spurs Account or supports guest card checkout remains open in section 13.
 2. Pay must not create a `product='pay'` user wallet as part of the new product model. Existing Pay-product wallets are legacy data and need a migration/retirement plan before their code or records are removed.
-3. Home shows only actionable setup requirements that are relevant to checkout. Email verification may be required by policy. Do not ask for a Pay `@tag` or Pay PIN.
-4. Wallet linking and authorisation depend on the open Wallet integration decisions in section 13. Do not show a fake linked/ready state.
+3. Home shows a Wallet balance only when fetched from the authenticated Wallet API. If Wallet is unavailable, show an explicit unavailable state, never a cached or fabricated amount.
+4. Send, request, QR, and funding actions depend on the Wallet/transfer contracts in section 13. Do not show a fake linked/ready state or collect a Wallet PIN in Pay.
 
 ### 6.2 Home
 
-1. Show the payment-method summary: Spurs Wallet, saved cards (network and last four only), and bank transfer.
-2. The single primary action is **Add payment method**. The card opens `/payment-methods`.
-3. Show recent Pay checkout transactions with a **See all** link to Activity.
-4. Do not show a Pay balance, hide-balance toggle, People grid, Send money, or Add money action.
+1. Show the available Spurs Wallet balance with clear ownership and a hide-balance control; the amount comes from Wallet.
+2. Make Send, Request, and Scan/Pay by QR easy to reach. Add money starts a Wallet-owned funding flow.
+3. Show recent activity across supported Pay actions with a **See all** link to Activity.
+4. Include payment-method and rewards summaries only when their data contracts are live. Do not show fake balances, rewards, people, or transaction activity.
 
 ### 6.3 Payment methods
 
-- Spurs Wallet is an external payment source owned by the Wallet service; Pay may show its availability and, if approved by the Wallet contract, a current balance returned by Wallet. Pay never stores that balance as its own.
+- Spurs Wallet is the balance owner and payment source. Pay displays only a current balance returned by Wallet and sends money actions to Wallet through the agreed contract.
 - Saved cards are represented by provider tokens and safe display metadata (for example, network and last four). Never store or return PAN, CVV, or raw authentication data.
-- Bank transfer is a payment option, not a saved bank account. Show transfer instructions only for an active checkout or Wallet funding request.
-- Adding/removing a card requires explicit confirmation, secure tokenization, and clear success or failure state. Provider-specific UI treatment is subject to section 13.
+- Bank accounts may be linked only through a verified account-ownership flow. A bank transfer is a payment option, not proof that an account is linked.
+- Adding/removing a card or bank account requires explicit confirmation, secure tokenization/verification, and clear success or failure state. Provider-specific UI treatment is subject to section 13.
 
 ### 6.4 Hosted checkout
 
@@ -109,6 +115,7 @@ Spurs product or approved merchant → authenticated checkout session → custom
 - Spurs products poll `GET /api/merchant/checkout-sessions/{reference}` with an Accounts-issued token. Pay derives the caller's `client_id` from token introspection, maps it to `merchants.client_id`, and scopes the lookup to that merchant.
 - A session contains its merchant identity, amount, currency, reference, status, expiry, and selected method where applicable. The server validates the merchant and amount; never trust a client-supplied success, merchant identity, or price.
 - `/checkout/[id]` shows the verified merchant name, amount, and available methods. The customer confirms the payment before money moves.
+- QR-launched merchant checkout resolves a server-created, signed or otherwise unguessable payment request. A QR code never authorizes payment by itself; the customer sees and confirms the verified merchant and amount.
 - The first authenticated customer to open a session is bound to it; later customers cannot take it over. Each session has at most one active payment attempt, and an unknown attempt must be resolved before another method can start.
 - Checkout sessions currently expire after 60 minutes for all methods; this is a placeholder to confirm before launch. An active payment attempt remains pending beyond `expires_at`. Late bank-transfer funds without an active attempt go to suspense.
 - Wallet authorization must use the Wallet service as the source of truth for Wallet funds. Pay and Wallet must agree on one atomic, idempotent debit/authorization path before Wallet checkout is implemented.
@@ -118,22 +125,43 @@ Spurs product or approved merchant → authenticated checkout session → custom
 - The merchant reads or receives the server-confirmed final status. External webhook delivery is signed, retried idempotently, and does not change payment state if delivery fails. The internal Spurs product polling contract is authenticated and read-only.
 - Settlement moves only reconciled merchant funds to the merchant's configured destination, with an auditable ledger trail and clear pending/paid/failed status.
 
-### 6.5 Wallet funding through Pay
+### 6.5 Send and request
 
-1. The customer starts funding in the Wallet UI.
-2. Wallet authenticates to Pay's service API and requests funding-account details or a card top-up for its server-mapped `wallet` product.
+- Pay presents the flow, but Wallet/transfer services remain authoritative for recipients, limits, authorization, posting, and final status.
+- Resolve recipients through an approved identifier contract. Do not assume legacy Pay `@tag` records are current or expose account enumeration.
+- Confirm recipient identity and amount before authorization. Use idempotency keys and prevent duplicate submissions.
+- Wallet owns PIN setup and verification. Pay must use a secure Wallet authorization handoff; it must not collect or verify the Wallet PIN itself.
+- A request is not a transfer. Clearly label requested, accepted, declined, cancelled, and expired states; never debit until the payer explicitly authorizes.
+
+### 6.6 QR payments
+
+- A QR code identifies a recipient or server-created merchant request; it is not proof of payment.
+- Validate the QR server-side, show the verified recipient/merchant and amount, and require explicit confirmation before moving money.
+- Support display/share of receive QR only when the receiving service can resolve it safely. Avoid placing personal or secret account data in the QR payload.
+- Handle expired, malformed, altered, and already-paid requests explicitly.
+
+### 6.7 Wallet funding through Pay
+
+1. The customer starts funding from Pay or Wallet.
+2. Pay requests a funding operation through Wallet's authenticated service API, using a server-mapped Wallet product.
 3. Pay initiates the provider operation and processes verified provider events idempotently.
-4. Pay credits Wallet only through the agreed Wallet service contract. Wallet remains the source of truth for its balance and presents the funding status to the customer.
-5. Pay has no customer-facing Add money route. Wallet funding activity belongs in Wallet's activity unless an explicit product decision says otherwise.
+4. Wallet alone credits the balance and presents the authoritative funding status. Pay may display the status returned by Wallet.
+5. Pay never keeps a parallel Wallet balance or treats a provider callback as a Wallet credit without the agreed Wallet contract.
 
-### 6.6 Activity and payment detail
+### 6.8 Rewards
 
-- Activity lists Pay checkout payments, newest first, with status, merchant, amount, and time in Africa/Lagos.
-- A payment detail/receipt shows the merchant, amount, payment method summary, status, date/time, and our `SPY_` reference.
-- Wallet top-ups and P2P transfers are not mislabeled as Pay checkout payments.
-- Provider references and raw provider descriptions are never shown.
+- Show only rewards and cashback returned by the agreed rewards source; identify whether they are pending, available, or redeemed.
+- Do not imply a reward is spendable cash unless its source contract confirms redemption and settlement.
+- Rewards redemption, expiry, and reversal must be explicit and auditable before the UI offers a redeem action.
 
-### 6.7 Settings
+### 6.9 Activity and payment detail
+
+- Activity can include merchant payments, transfers, requests, Wallet funding, and rewards only when data is reconciled from their owning services.
+- Each entry shows its type, counterparty/merchant, amount, state, and time in Africa/Lagos.
+- A detail/receipt shows the authoritative reference and status. Provider references and raw provider descriptions are never shown.
+- A mixed activity feed must not imply all items share one ledger or settlement state.
+
+### 6.10 Settings
 
 - Name and email come from Spurs Accounts and are read-only here, with a link to manage them in Accounts.
 - Appearance and sign out live in Settings.
@@ -150,11 +178,11 @@ Spurs product or approved merchant → authenticated checkout session → custom
 | Payment methods | Wallet, tokenized card, bank transfer | Checkout contract |
 | Payment status | Server-confirmed; pending remains pending until reconciled | Checkout state machine to define |
 | Idempotency | Required for session creation and every money-changing attempt | Existing ledger idempotency; checkout API to define |
-| Wallet balance and PIN | Owned by Spurs Wallet | Wallet service contract |
+| Wallet balance and PIN | Owned by Spurs Wallet; Pay may display balance only from Wallet API | Wallet service contract |
 | Card data | Token only in Pay; no raw PAN/CVV in Pay storage or logs | Provider integration and security review |
 | Reference | Our `SPY_` format; never the provider reference | `src/lib/ids.ts` |
 
-Do not hard-code amount, status, fee, or method availability in components. Read them from the authenticated session/API contract. Existing P2P limits and tag rules apply only to retained transfer functionality, not to checkout.
+Do not hard-code amount, status, fee, reward, balance, recipient, or method availability in components. Read them from the authenticated service/API contract. Each activity item must retain its owning service and authoritative reference.
 
 ## 8. Checkout errors and outcomes
 
@@ -195,6 +223,8 @@ The checkout contract must define stable `AppError` codes before the UI is built
 - External merchant credentials are scoped, revocable, rotated safely, and never exposed to customer-facing clients. Webhook secrets and payment events are verified, replay-protected, and redacted from logs.
 - Bind checkout access to the intended customer/session and expire it. Avoid putting credentials or payment secrets in URLs.
 - The Wallet service owns Wallet balance and PIN verification. Pay must not read Wallet's database or collect a Wallet PIN until the agreed authorization design explicitly requires a safe, scoped handoff.
+- Transfers, funding, QR payments, and rewards use their owning service as the source of truth; Pay does not write directly to Wallet or rewards ledgers.
+- QR payloads are treated as untrusted input. Verify them server-side, render the resolved recipient and amount from trusted data, and require explicit authorization.
 - Card entry uses tokenization/hosted fields approved for the integration. Raw PAN/CVV must not enter Pay APIs, logs, analytics, or storage.
 - The server is the sole authority for payment status. The browser never posts a success state.
 - Every money mutation is idempotent. Verify provider events, deduplicate them, and reconcile unknown outcomes.
@@ -215,10 +245,13 @@ The payment provider must never be visible. For the UI that means:
 Track these once analytics exist. Aim for direction, not vanity.
 
 - Checkout completion rate: session opened → server-confirmed success
+- Send/request completion and failure rate, with duplicate-transfer rate
+- QR scan → verified payment confirmation rate
 - Payment-method selection and completion rate, by method
 - Pending/unknown-outcome rate and time to final resolution
 - Duplicate-payment and reversal rate
 - Wallet funding completion rate, measured by Wallet's own user experience
+- Reward earned, redeemed, expired, and reversed states, measured against the rewards source
 - Support contacts about "where is my payment" or "where is my money"
 
 ## 13. Open decisions that affect the UI and architecture
@@ -227,6 +260,11 @@ Track these once analytics exist. Aim for direction, not vanity.
 | --- | --- |
 | Wallet debit source of truth: Pay calls Wallet, or Wallet authorizes/debits through a Pay contract | Prevents double-spend and determines checkout authorization, idempotency, and ledger ownership |
 | Wallet PIN entry and verification handoff | Wallet owns the PIN; checkout cannot collect or verify it by assumption |
+| Wallet read/action API for Pay home, funding, transfers, and requests | Defines freshness, outages, authorization, idempotency, and which actions Wallet permits |
+| Transfer recipient identifiers and request lifecycle | Avoids account enumeration and defines pending, accepted, declined, and expired requests |
+| QR payload format, trust boundary, and merchant/recipient resolution | Determines safe scan/pay and receive-QR behavior |
+| Rewards source, eligibility, redemption, expiry, and reversal | Prevents Pay from showing or redeeming fictitious or non-spendable rewards |
+| Bank-account linking and ownership verification | Required before Pay can present a bank account as a saved payment method |
 | External checkout customer identity: Spurs Account required or guest card checkout | Determines account creation, saved-card access, Wallet availability, and checkout session binding |
 | Provider card form: unbranded embedded tokenization or an approved branding exception | Determines whether the card method can satisfy provider secrecy |
 | Checkout result delivery for external merchants: signed webhook/callback details | Stage 1 uses authenticated status polling; external merchants need trusted, retryable delivery without duplicate side effects |

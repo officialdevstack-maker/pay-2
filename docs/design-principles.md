@@ -2,9 +2,9 @@
 
 ## 1. Direction in one paragraph
 
-Spurs Pay should look like it was designed by a small team that cares about money software: quiet, precise, and confident. The amount is the hero. Everything else supports it. Colour is used for meaning, not decoration. The deep teal is the brand and appears on the primary action and little else. Surfaces are flat and separated by hairlines, not by shadows. Text is sentence case and written for a person in a hurry.
+Spurs Pay is a consumer payments hub: quick to send, request, scan, and pay, with the Spurs Wallet balance, payment methods, activity, and rewards close at hand. Use Google Pay as a reference for the clarity and speed of a payments home, not as a source to copy its branding or exact screens. Spurs Wallet remains the source of truth for balances and authorization. Keep Pay precise and calm, distinct from VTU's service-shopping and cashback dashboard.
 
-Reference points for calibration, not for copying: the clarity of Wise, the restraint of Monzo, the speed of Google Pay. If a screen could belong to any app, it is not done.
+Reference points for calibration, not for copying: the clarity of Wise, the restraint of Monzo, and the speed of Google Pay. If a screen could belong to any app, it is not done.
 
 ## 2. What "professional" means here
 
@@ -20,17 +20,17 @@ Professional fintech UI has five qualities. Every design decision should serve a
 
 Spend boldness in one place and keep the rest disciplined.
 
-**The amount is the hero on checkout and receipt.** Large, tabular, tightly tracked numerals on a plain surface use the same treatment, so a user learns it once. Home focuses on payment methods and recent payments; it does not show a customer balance.
+**Home is a payment hub; amounts remain unambiguous.** Show the Wallet balance only from the Wallet service, then make Send, Request, and Scan/Pay immediately reachable. Activity and rewards provide context without competing with those actions. On checkout and receipts, the amount remains the hero: large, tabular, tightly tracked numerals on a plain surface.
 
 The second distinct moment is the single success confirmation after a payment. Nothing else gets special treatment.
 
 ## 4. Principles
 
 ### 4.1 Hierarchy comes from type and space, not boxes
-Do not wrap every group in a bordered rounded card. Use whitespace and size first. Use a surface only when content needs to read as one object (a list container, a sheet).
+Do not wrap every group in a bordered rounded card. Use whitespace and size first. Use a surface only when content needs to read as one object (a balance summary, a list container, a sheet).
 
 ### 4.2 Lists over tiles
-Payment methods, activity and settings are mostly lists. Build them as list rows inside one surface, separated by hairlines. Do not build them as rows of identical cards.
+Payment methods, activity, and settings are mostly lists. Build them as list rows inside one surface, separated by hairlines. Send, Request, and Scan can be compact, clearly labeled quick actions; do not turn every feature into an identical card or tile.
 
 ### 4.3 One primary action per screen
 There is one filled primary button. Secondary actions are tonal or text. If two things compete, one of them is wrong.
@@ -70,11 +70,11 @@ Generated interfaces cluster around the same defaults. Each is fine in isolation
 | Accenting a single word in a headline with colour or italic | Common generator move | One style per heading |
 | `A · B · C` meta strings joined by middle dots | Template chrome | Separate lines, or a clear structure. A short "Sent · 2:14 PM" subtitle is allowed because the two parts are different kinds of fact |
 | Arrows appended to every link and button ("Get started →") | Template chrome | Plain verbs. An arrow only where direction means something |
-| Four equal action tiles with equal weight | No decision made | One filled primary action, others tonal |
+| Four equal feature cards with equal weight | No decision made | Keep core money actions compact and easy to scan; use one primary action within each flow |
 | Fade-and-slide-up on every section, hover lift on every card | Scattered motion | Motion only for user actions and one confirmation (section 7) |
 | Mono font for small labels | Decorative "techy" feel | One family. Tabular numerals for numbers |
 | Near-black `#0B0B0B` or warm cream `#F4F1EA` with terracotta accent | The generated-site palette | The existing cool neutral and teal palette in `globals.css` |
-| Hero stat trio with a gradient accent | Default dashboard | Keep Home focused on payment methods and recent payments |
+| Hero stat trio with a gradient accent | Default dashboard | Show one authoritative Wallet balance, useful payment actions, and real recent activity |
 | Placeholder-sounding copy ("Seamless payments for everyone") | Marketing filler | Specific, plain statements of what happens |
 | Disabled buttons and "Coming soon" for unbuilt features | Looks unfinished | Hide the feature until it works |
 | Fake charts and decorative stats | Padding | Only data the user needs, from real rows |
@@ -86,7 +86,7 @@ The test: could this screen be pasted into ten other apps unchanged? If yes, fin
 
 - **Wordmark.** "Spurs Pay" set in Inter 500 with slightly tight tracking. No logo graphic until one is designed. Use the wordmark in the header and on sign-in and signed-out screens.
 - **App icon (PWA).** A single geometric letter S monogram on solid teal, no gradient, no glow. Produce at 192 and 512 px plus a maskable version with safe padding.
-- **Colour.** Teal `#0b6e6e` (light) and `#3fc1b7` (dark) on ink `#0f1b2d` and cool greys. Keep the palette in `globals.css` as the only source.
+- **Colour.** Keep the Spurs Pay palette in `globals.css` as the only source. Use its cool, restrained surfaces and primary accent; do not borrow VTU's gold/cashback treatment or Google Pay's brand assets and exact palette.
 - **Typeface.** Inter, loaded through `next/font/google`. Weights in use: 400 and 500. Verify that the `₦` glyph renders in Inter at every weight used. If it falls back to another font, include a fallback that has it and check that it matches in size and weight. This is a mandatory check for a Naira app.
 - **Imagery.** None in the core app. No stock photos, no illustrations of people. Empty states use a small icon and a sentence.
 - **Avatars.** Initials on a muted tint, chosen deterministically from the name, from a set of six tints derived from the palette. Never random per render.
@@ -151,3 +151,4 @@ When you choose against a rule in this document, add a line here with the date, 
 | 2026-11-16 | Shell | Sign out appears in the desktop rail footer as well as in Settings. | It is one click on desktop, and Settings stays the home on mobile. |
 | 2026-11-16 | Payment methods | Use a single list surface for saved cards and the bank-transfer option, and hide Add payment method until tokenized card entry exists. | The app should stay neutral and route-safe, with no fake or disabled primaries before the secure card flow is approved. |
 | 2026-11-16 | Typography | Switched Figtree to Inter, regular-weight titles and amounts. | Closer to Google Pay, and the verified `₦` glyph reads clearly in the app. |
+| 2026-11-29 | Product direction | Make Pay a Google Pay-inspired consumer payments hub with Wallet balance, Send, Request, QR, merchant payments, methods, activity, and rewards. Spurs Wallet remains the balance owner; NFC is a later native-app phase. | Match the intended product while avoiding a duplicate ledger, unsupported web tap-to-pay promises, or a copy of VTU's service-dashboard layout. |

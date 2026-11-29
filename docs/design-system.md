@@ -126,7 +126,7 @@ Surfaces are flat and use a 1 px `border`. Shadows exist only on floating layers
 
 One set, one stroke weight. Use `lucide-react` at 1.75 stroke, sizes 20 (inline), 24 (nav, buttons). Import icons individually. Icons never carry meaning alone: pair with text or an `aria-label`.
 
-Needed first: `Home`, `CreditCard` (payment methods), `Clock` (activity), `Settings`, `Plus`, `Copy`, `Check`, `ChevronRight`, `ChevronLeft`, `X`, `Info`, `WifiOff`, `Share`.
+Needed first: `Home`, `Wallet`, `Send`, `HandCoins` or `CircleDollarSign` (request), `ScanLine`, `CreditCard`, `Clock`, `Gift`, `Settings`, `Plus`, `Copy`, `Check`, `ChevronRight`, `ChevronLeft`, `X`, `Info`, `WifiOff`, `Share`.
 
 ## 8. Motion
 
@@ -274,7 +274,7 @@ File: `src/app/(app)/layout.tsx`
 - Mobile: header 56 with the wordmark, bottom nav 64 plus safe area, content `max-w-md`, `px-5`.
 - Desktop (768 and up): left rail, expanded 240 or collapsed 72 (icons only, labels in `title` and screen-reader text). The toggle sits at the top of the rail. State is stored in the `spurs_pay_nav` cookie and read on the server. Content column 560 (904 with the side column at 1024), `pt-8`. The bottom nav is hidden.
 - Rail footer: account link to Settings, then Sign out.
-- Navigation labels: Home, Payment methods, Activity, Settings. Nav items appear only if their route exists. No disabled items. Checkout is opened by a first-party product, not from navigation.
+- Navigation should prioritize Home, Activity, Rewards, and account/settings. Payment methods remain reachable from Home and Settings. Send, Request, Scan, and Add money are home actions rather than permanent tabs. Add only routes that are implemented and backed by working service contracts; never show disabled items. Checkout is opened by a first-party product, approved merchant, or verified QR, not from navigation.
 
 ## 11. Dark mode
 

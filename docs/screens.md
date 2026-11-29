@@ -16,14 +16,14 @@ Mobile                                  Desktop (768+)
 ├──────────────────────────┤            │ Pay    │   content (560)     │
 │                          │            │        │                     │
 │ content                  │            │ Home   │                     │
-│                          │            │ Payment│                     │
 │                          │            │ Activity                     │
-├──────────────────────────┤            │ Settings                    │
-│Home Methods Activity Set │            └────────┴─────────────────────┘
-└──────────────────────────┘
+│                          │            │ Rewards                      │
+├──────────────────────────┤            │ Methods                      │
+│Home Activity Rewards Me  │            │ Settings                     │
+└──────────────────────────┘            └────────┴─────────────────────┘
 ```
 
-Rules: navigation contains only built routes. The "Verify your email" banner sits below the mobile header while email verification is required. Checkout is opened by an authorized Spurs product or approved external merchant, not from the navigation.
+Rules: navigation contains only built routes. Send, Request, Scan, and Add money are home actions, not permanent tabs. Payment methods remain reachable from Home and Settings. The "Verify your email" banner sits below the mobile header while email verification is required. Checkout is opened by an authorized Spurs product, approved merchant, or verified QR, not from the navigation.
 
 ## 1. Home `/`
 
@@ -32,40 +32,48 @@ Rules: navigation contains only built routes. The "Verify your email" banner sit
 │ Finish setting up        │  ← only for real, actionable requirements
 │ Verify your email        │
 ├──────────────────────────┤
-│ Payment methods          │
-│ ┌──────────────────────┐ │
-│ │ Spurs Wallet   Ready │ │
-│ │ Card •••• 5438       │ │
-│ │ Bank transfer        │ │
-│ │ [Add payment method] │ │  ← primary
-│ └──────────────────────┘ │
+│ Spurs Wallet             │
+│ ₦24,500.00       Hide    │  ← authoritative Wallet response only
+│ [Add money]              │
 ├──────────────────────────┤
-│ Recent payments  See all │
+│ [Send] [Request] [Scan]  │  ← clear, labeled quick actions
+│ [Pay a business]         │
+├──────────────────────────┤
+│ Payment methods   Manage │
+│ Visa •••• 5438           │
+│ Bank account             │
+├──────────────────────────┤
+│ Rewards                  │
+│ Available rewards   View │  ← only when the rewards service has data
+├──────────────────────────┤
+│ Recent activity  See all │
 │ ┌──────────────────────┐ │
-│ │ Merchant     −₦850   │ │
-│ │ Paid · 2:14 PM       │ │
+│ │ Ada Okafor    −₦850  │ │
+│ │ Sent · 2:14 PM       │ │
 │ └──────────────────────┘ │
 └──────────────────────────┘
 ```
 
 Content:
 
-- The payment-method summary comes from the payment-method service, not mock state. A Wallet balance may appear only if the Wallet API explicitly returns it under the agreed contract.
-- `Add payment method` opens `/payment-methods`. Do not show Search, People, Send money, Add money, or a customer balance.
-- Setup shows only real checkout prerequisites. Do not ask for a Pay `@tag` or Pay PIN.
-- Recent payments shows the latest five checkout transactions. `See all` opens Activity.
+- The balance and its availability come from the authenticated Wallet API. Pay never stores a duplicate balance.
+- Send, Request, Scan, and Add money open only when their Wallet/transfer/QR contracts are live. Add money is a Wallet-owned funding flow.
+- Payment methods and rewards summaries come from their owning services, not mock state.
+- Setup shows only real, actionable requirements. Wallet PIN entry and verification remain in Wallet's secure authorization flow.
+- Recent activity shows supported, reconciled actions from their owning services. `See all` opens Activity.
 
 States:
 
 | State | Treatment |
 | --- | --- |
-| Loading | Method-summary and payment-list skeletons |
-| No saved methods | Explain that a method can be added; keep the payment-method action visible |
-| Empty payments | "No payments yet." with an Add payment method action |
+| Loading | Wallet balance, action, and activity skeletons |
+| Wallet unavailable | Explain that the balance cannot be loaded; do not show a stale or fabricated amount |
+| No activity | "No activity yet." with the relevant available action |
+| No rewards | Hide the rewards summary or show the service's real empty state |
 | Offline | Show only safe cached method/payment details; do not imply a payment succeeded |
-| Account blocked | Explain the restriction and the action needed before checkout |
+| Account blocked | Explain the restriction and the action needed before any affected money action |
 
-Dependencies: profile/verification state, payment-method service, checkout activity.
+Dependencies: profile/verification state, Wallet, transfer, QR, payment-method, rewards, and activity services.
 
 ## 2. Payment methods `/payment-methods`
 
@@ -74,22 +82,22 @@ Dependencies: profile/verification state, payment-method service, checkout activ
 │ Payment methods          │
 │                          │
 │ Spurs Wallet             │
-│ Connected                │
+│ Balance via Wallet       │
 ├──────────────────────────┤
 │ Cards                    │
 │ Visa •••• 5438            │
 │                          │
-│ Bank transfer            │
-│ Available at checkout    │
+│ Bank accounts            │
+│ Verified accounts only   │
 │                          │
 │ [ Add payment method ]   │
 └──────────────────────────┘
 ```
 
-- Show Spurs Wallet as a Wallet-owned source; show no Pay-owned balance.
+- Show Spurs Wallet as the balance owner and payment source; any displayed balance comes directly from Wallet.
 - Cards display only card network, last four digits, and a safe expiry summary where needed. Never display or store PAN/CVV.
-- Bank transfer is offered per checkout or Wallet funding request; it is not a saved bank account.
-- Add/remove card actions use provider tokenization, clear confirmation, and provider-neutral errors. Provider form branding is blocked on the open decision in product-spec section 13.
+- Bank accounts are listed only after secure ownership verification. Bank transfer remains a payment option, not proof that an account is linked.
+- Add/remove card or bank-account actions use approved tokenization/verification, clear confirmation, and provider-neutral errors. Provider form branding is blocked on the open decision in product-spec section 13.
 - If Wallet is unavailable, state that plainly and offer another eligible method. Do not claim the Wallet is connected based on a client flag.
 
 ## 3. Hosted checkout `/checkout/[id]`
@@ -149,9 +157,9 @@ States:
 └──────────────────────────┘
 ```
 
-- List Pay checkout payments, newest first, grouped by Africa/Lagos day.
-- Rows show the merchant, amount, status, and time. Selecting a row opens `/activity/[reference]`.
-- Do not include Wallet top-ups or retained P2P transfers as Pay checkout transactions.
+- List supported payments, transfers, requests, Wallet funding, and rewards, newest first, grouped by Africa/Lagos day.
+- Rows show the counterparty or merchant, amount, action type, status, and time. Selecting a row opens `/activity/[reference]`.
+- Data and status come from the owning service. Do not imply that different services share one ledger or settlement state.
 - Pagination and filters follow the activity API contract; never display provider references.
 
 ## 5. Payment detail `/activity/[reference]`
@@ -159,7 +167,7 @@ States:
 ```
 ┌──────────────────────────┐
 │ ‹ Activity               │
-│ Payment                  │
+│ Activity                 │
 │                          │
 │ Paid                     │
 │ −₦12,500.00              │
@@ -172,9 +180,26 @@ States:
 └──────────────────────────┘
 ```
 
-- Show server-confirmed status, product, amount, safe payment-method summary, date/time in Africa/Lagos, and our `SPY_` reference.
+- Show the owning service, server-confirmed status, amount, safe payment-method summary, date/time in Africa/Lagos, and authoritative reference.
 - Pending payments remain visibly pending. Reversals link to the original payment where possible.
 - Unknown references return not found. Never expose a provider reference or raw provider message.
+
+## Money actions
+
+Send, Request, Scan, and Add money start from clearly labeled Home actions. Their flow screens must:
+
+- resolve recipients and QR requests from trusted services before displaying identity or amount
+- show the recipient/merchant and exact amount before authorization
+- use Wallet's secure authorization handoff; never collect a Wallet PIN in Pay
+- distinguish requests from completed transfers and show pending states honestly
+- prevent duplicate actions with service-supported idempotency
+- remain hidden until the route and service contract are live
+
+NFC tap-to-pay is a later native-app phase and is not represented as a working web action.
+
+## Rewards
+
+Show a rewards summary and history only when backed by the rewards service. Label pending, available, redeemed, expired, and reversed states accurately. Do not promise redemption or treat rewards as spendable Wallet funds unless the service confirms it.
 
 ## 6. Settings `/settings`
 
