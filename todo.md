@@ -199,9 +199,10 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [ ] Tests: session ownership/expiry, amount tampering, each method, concurrent submit, idempotency replay/mismatch, unknown outcome, reversal
 
 ### Phase 8: Activity, receipts, notifications
-- [ ] Activity feed of checkout payments (cursor pagination as volume requires); keep Wallet top-ups in Wallet activity
+- [x] Activity feed of checkout payments, completed transfers, and payment requests; keep Wallet top-ups in Wallet activity
+- [x] Payment detail/receipt for merchant checkouts, transfers, and paid requests
+- Activity feed pagination is limited to the first 20 source-capped items; add cross-source keyset pagination as volume requires
 - ActivityItem carries `source`; non-checkout sources need their service contract.
-- [ ] Payment detail/receipt with merchant, method summary, status, date and our reference (`SPY_...`)
 - [ ] Notify customers and merchants only from server-confirmed payment state; sign and retry external webhooks, and make delivery replay-safe
 - [ ] Optional: push (PWA) later
 

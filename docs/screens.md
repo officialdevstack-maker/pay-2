@@ -156,8 +156,10 @@ States:
 └──────────────────────────┘
 ```
 
-- List supported payments, transfers, requests, Wallet funding, and rewards, newest first, grouped by Africa/Lagos day.
-- Rows show the counterparty or merchant, amount, action type, status, and time. Selecting a row opens `/activity/[reference]`.
+- List supported payments, transfers, and requests newest first. Wallet funding stays in Wallet activity and rewards remain in their owning service until reconciled.
+- Checkout rows show merchant names and paid amounts. Transfer rows show the counterparty and use "Sent" or "Received". Request rows use "Needs your reply" or "Waiting for reply"; paid requests use "Paid".
+- Selecting a checkout, transfer, or paid request row opens `/activity/[reference]`. Waiting, declined, cancelled, and expired requests open `/request/{id}`.
+- Rows show counterparty or merchant, amount, status, and time in Africa/Lagos. `Paid` means money moved; `Processing` means pending checkout activity or a request still waiting.
 - Data and status come from the owning service. Do not imply that different services share one ledger or settlement state.
 - Pagination and filters follow the activity API contract; never display provider references.
 
@@ -180,6 +182,7 @@ States:
 ```
 
 - Show the owning service, server-confirmed status, amount, safe payment-method summary, date/time in Africa/Lagos, and authoritative reference.
+- Transfer and paid-request receipts show the other person as "From" or "To"; checkout receipts show the merchant.
 - Pending payments remain visibly pending. Reversals link to the original payment where possible.
 - Unknown references return not found. Never expose a provider reference or raw provider message.
 

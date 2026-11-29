@@ -7,7 +7,7 @@ import { ListRow } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
 import { Segmented } from '@/components/ui/segmented';
 import { formatActivityTime } from '@/lib/datetime';
-import { ACTIVITY_FILTERS, listActivity, parseFilter } from '@/modules/activity';
+import { ACTIVITY_FILTERS, activityHref, listActivity, parseFilter } from '@/modules/activity';
 import { requireUser } from '@/modules/identity';
 
 const FILTER_LABEL: Record<(typeof ACTIVITY_FILTERS)[number], string> = {
@@ -28,7 +28,7 @@ export default async function ActivityPage({
 
   return (
     <div className="space-y-5 pt-2">
-      <PageHeader title="Activity" description="Your recent payments." />
+      <PageHeader title="Activity" description="Your payments, transfers and requests." />
       <Segmented
         label="Activity filters"
         items={ACTIVITY_FILTERS.map((item) => ({
@@ -40,7 +40,7 @@ export default async function ActivityPage({
 
       {items.length === 0 ? (
         <Card>
-          <EmptyState icon={Clock}>No payments yet.</EmptyState>
+          <EmptyState icon={Clock}>No activity yet.</EmptyState>
         </Card>
       ) : (
         <ListGroup>
@@ -49,8 +49,8 @@ export default async function ActivityPage({
               key={item.reference}
               title={item.title}
               subtitle={`${item.label} · ${formatActivityTime(item.createdAt)}`}
-              trailing={<AmountDisplay kobo={item.amount} />}
-              href={`/activity/${encodeURIComponent(item.reference)}`}
+              trailing={<AmountDisplay kobo={item.amount} sign={item.kind} />}
+              href={activityHref(item)}
             />
           ))}
         </ListGroup>

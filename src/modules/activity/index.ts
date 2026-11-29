@@ -1,8 +1,10 @@
 import 'server-only';
-import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gt, or, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { getCheckoutStatus, type PublicCheckoutStatus } from '@/modules/checkout';
+import { statusOf as requestStatusOf, type RequestStatus } from '@/modules/requests';
 import { db } from '@/server/db/client';
-import { checkoutAttempts, checkoutSessions, merchants } from '@/server/db/schema';
+import { checkoutAttempts, checkoutSessions, merchants, paymentRequests, payUsers, transferIntents } from '@/server/db/schema';
 
 export const ACTIVITY_FILTERS = ['all', 'paid', 'pending'] as const;
 export type ActivityFilter = (typeof ACTIVITY_FILTERS)[number];
@@ -12,6 +14,8 @@ export type ActivitySource = (typeof ACTIVITY_SOURCES)[number];
 
 export const parseFilter = (value: string | undefined): ActivityFilter =>
   (ACTIVITY_FILTERS as readonly string[]).includes(value ?? '') ? (value as ActivityFilter) : 'all';
+
+export type ActivityStatus = PublicCheckoutStatus | 'completed' | 'requested' | 'declined';
 
 const STATUS_LABEL: Record<PublicCheckoutStatus, string> = {
   open: 'Not completed',
@@ -25,22 +29,36 @@ const STATUS_LABEL: Record<PublicCheckoutStatus, string> = {
 const METHOD_LABEL = { wallet: 'Spurs Wallet', card: 'Card', bank_transfer: 'Bank transfer' } as const;
 
 export interface ActivityItem {
-  /** The service that owns this item and its status. Never imply sources share one ledger state. */
   source: ActivitySource;
   reference: string;
   title: string;
-  status: PublicCheckoutStatus;
+  status: ActivityStatus;
   label: string;
   amount: bigint;
   createdAt: Date;
   kind?: 'in' | 'out';
   entryId?: bigint;
+  href?: string;
 }
 
 export interface Receipt extends ActivityItem {
   method: string | null;
   description: string | null;
 }
+
+export const activityHref = (item: Pick<ActivityItem, 'reference' | 'href'>) =>
+  item.href ?? `/activity/${encodeURIComponent(item.reference)}`;
+
+type Person = { tag: string | null; displayName: string | null };
+const nameOf = (person: Person) => person.displayName ?? (person.tag ? `@${person.tag}` : 'A Spurs user');
+const SPY_REFERENCE = /^SPY_[A-Z0-9]{16}$/;
+
+const sender = alias(payUsers, 'sender');
+const recipient = alias(payUsers, 'recipient');
+const requester = alias(payUsers, 'requester');
+const payer = alias(payUsers, 'payer');
+
+/* Checkout */
 
 const hasAttempt = sql`exists (select 1 from ${checkoutAttempts} where ${checkoutAttempts.sessionId} = ${checkoutSessions.id})`;
 const hasActiveAttempt = sql`exists (select 1 from ${checkoutAttempts} where ${checkoutAttempts.sessionId} = ${checkoutSessions.id} and ${checkoutAttempts.status} in ('pending', 'unknown'))`;
@@ -56,7 +74,7 @@ function filterClause(filter: ActivityFilter): SQL {
   }
 }
 
-export async function listActivity(userId: string, filter: ActivityFilter = 'all', limit = 20): Promise<ActivityItem[]> {
+async function listCheckout(userId: string, filter: ActivityFilter, limit: number): Promise<ActivityItem[]> {
   const rows = await db
     .select({ session: checkoutSessions, merchantName: merchants.name })
     .from(checkoutSessions)
@@ -82,6 +100,139 @@ export async function listActivity(userId: string, filter: ActivityFilter = 'all
   );
 }
 
+/* Transfers */
+
+const transferFields = {
+  row: transferIntents,
+  sTag: sender.tag,
+  sName: sender.displayName,
+  rTag: recipient.tag,
+  rName: recipient.displayName,
+};
+type TransferFound = {
+  row: typeof transferIntents.$inferSelect;
+  sTag: string | null;
+  sName: string | null;
+  rTag: string | null;
+  rName: string | null;
+};
+
+function transferItem(userId: string, found: TransferFound): ActivityItem | null {
+  if (!found.row.transferReference) return null;
+  const out = found.row.senderId === userId;
+  return {
+    source: 'transfer',
+    reference: found.row.transferReference,
+    title: out
+      ? nameOf({ tag: found.rTag, displayName: found.rName })
+      : nameOf({ tag: found.sTag, displayName: found.sName }),
+    status: 'completed',
+    label: out ? 'Sent' : 'Received',
+    amount: found.row.amount,
+    createdAt: found.row.completedAt ?? found.row.createdAt,
+    kind: out ? 'out' : 'in',
+  };
+}
+
+async function listTransfers(userId: string, limit: number): Promise<ActivityItem[]> {
+  const rows = await db
+    .select(transferFields)
+    .from(transferIntents)
+    .innerJoin(sender, eq(sender.id, transferIntents.senderId))
+    .innerJoin(recipient, eq(recipient.id, transferIntents.recipientId))
+    .where(
+      and(
+        eq(transferIntents.status, 'completed'),
+        or(eq(transferIntents.senderId, userId), eq(transferIntents.recipientId, userId)),
+      ),
+    )
+    .orderBy(desc(transferIntents.completedAt))
+    .limit(limit);
+  return rows.flatMap((found) => transferItem(userId, found) ?? []);
+}
+
+/* Requests */
+
+const requestFields = {
+  row: paymentRequests,
+  reqTag: requester.tag,
+  reqName: requester.displayName,
+  payTag: payer.tag,
+  payName: payer.displayName,
+};
+type RequestFound = {
+  row: typeof paymentRequests.$inferSelect;
+  reqTag: string | null;
+  reqName: string | null;
+  payTag: string | null;
+  payName: string | null;
+};
+
+function requestLabel(status: RequestStatus, asPayer: boolean): string {
+  switch (status) {
+    case 'requested':
+      return asPayer ? 'Needs your reply' : 'Waiting for reply';
+    case 'paid':
+      return 'Paid';
+    case 'declined':
+      return 'Declined';
+    case 'cancelled':
+      return 'Cancelled';
+    default:
+      return 'Expired';
+  }
+}
+
+function requestItem(userId: string, found: RequestFound): ActivityItem {
+  const asPayer = found.row.payerId === userId;
+  const status = requestStatusOf(found.row);
+  const paid = status === 'paid';
+  return {
+    source: 'request',
+    reference: found.row.transferReference ?? found.row.id,
+    title: asPayer
+      ? nameOf({ tag: found.reqTag, displayName: found.reqName })
+      : nameOf({ tag: found.payTag, displayName: found.payName }),
+    status,
+    label: requestLabel(status, asPayer),
+    amount: found.row.amount,
+    createdAt: paid ? (found.row.resolvedAt ?? found.row.createdAt) : found.row.createdAt,
+    ...(paid ? { kind: asPayer ? ('out' as const) : ('in' as const) } : { href: `/request/${found.row.id}` }),
+  };
+}
+
+async function listRequestItems(userId: string, filter: ActivityFilter, limit: number): Promise<ActivityItem[]> {
+  const byFilter =
+    filter === 'paid'
+      ? eq(paymentRequests.status, 'paid')
+      : filter === 'pending'
+        ? and(eq(paymentRequests.status, 'requested'), gt(paymentRequests.expiresAt, new Date()))
+        : undefined;
+
+  const rows = await db
+    .select(requestFields)
+    .from(paymentRequests)
+    .innerJoin(requester, eq(requester.id, paymentRequests.requesterId))
+    .innerJoin(payer, eq(payer.id, paymentRequests.payerId))
+    .where(and(or(eq(paymentRequests.requesterId, userId), eq(paymentRequests.payerId, userId)), byFilter))
+    .orderBy(desc(paymentRequests.createdAt))
+    .limit(limit);
+  return rows.map((found) => requestItem(userId, found));
+}
+
+/* Feed and receipts */
+
+export async function listActivity(userId: string, filter: ActivityFilter = 'all', limit = 20): Promise<ActivityItem[]> {
+  const [checkout, transfers, requests] = await Promise.all([
+    listCheckout(userId, filter, limit),
+    filter === 'pending' ? Promise.resolve([]) : listTransfers(userId, limit),
+    listRequestItems(userId, filter, limit),
+  ]);
+  return [...checkout, ...transfers, ...requests]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, limit);
+}
+
 export async function getActivityReceipt(userId: string, reference: string): Promise<Receipt | null> {
   const [row] = await db
     .select({ session: checkoutSessions, merchantName: merchants.name })
@@ -89,26 +240,60 @@ export async function getActivityReceipt(userId: string, reference: string): Pro
     .innerJoin(merchants, eq(merchants.id, checkoutSessions.merchantId))
     .where(and(eq(checkoutSessions.userId, userId), eq(checkoutSessions.reference, reference)))
     .limit(1);
-  if (!row) return null;
 
-  const [attempt] = await db
-    .select({ method: checkoutAttempts.method })
-    .from(checkoutAttempts)
-    .where(eq(checkoutAttempts.sessionId, row.session.id))
-    .orderBy(desc(checkoutAttempts.createdAt), desc(checkoutAttempts.id))
+  if (row) {
+    const [attempt] = await db
+      .select({ method: checkoutAttempts.method })
+      .from(checkoutAttempts)
+      .where(eq(checkoutAttempts.sessionId, row.session.id))
+      .orderBy(desc(checkoutAttempts.createdAt), desc(checkoutAttempts.id))
+      .limit(1);
+    const status = await getCheckoutStatus(row.session);
+    return {
+      source: 'checkout',
+      reference: row.session.reference,
+      title: row.merchantName,
+      status,
+      label: STATUS_LABEL[status],
+      amount: row.session.amount,
+      createdAt: row.session.paidAt ?? row.session.createdAt,
+      method: attempt ? METHOD_LABEL[attempt.method] : null,
+      description: row.session.description,
+      kind: 'out',
+    } satisfies Receipt;
+  }
+
+  if (!SPY_REFERENCE.test(reference)) return null;
+
+  const [transfer] = await db
+    .select(transferFields)
+    .from(transferIntents)
+    .innerJoin(sender, eq(sender.id, transferIntents.senderId))
+    .innerJoin(recipient, eq(recipient.id, transferIntents.recipientId))
+    .where(
+      and(
+        eq(transferIntents.transferReference, reference),
+        or(eq(transferIntents.senderId, userId), eq(transferIntents.recipientId, userId)),
+      ),
+    )
     .limit(1);
+  const transferReceipt = transfer ? transferItem(userId, transfer) : null;
+  if (transfer && transferReceipt) {
+    return { ...transferReceipt, method: METHOD_LABEL.wallet, description: transfer.row.note };
+  }
 
-  const status = await getCheckoutStatus(row.session);
-  return {
-    source: 'checkout',
-    reference: row.session.reference,
-    title: row.merchantName,
-    status,
-    label: STATUS_LABEL[status],
-    amount: row.session.amount,
-    createdAt: row.session.paidAt ?? row.session.createdAt,
-    method: attempt ? METHOD_LABEL[attempt.method] : null,
-    description: row.session.description,
-    kind: 'out',
-  } satisfies Receipt;
+  const [request] = await db
+    .select(requestFields)
+    .from(paymentRequests)
+    .innerJoin(requester, eq(requester.id, paymentRequests.requesterId))
+    .innerJoin(payer, eq(payer.id, paymentRequests.payerId))
+    .where(
+      and(
+        eq(paymentRequests.transferReference, reference),
+        or(eq(paymentRequests.requesterId, userId), eq(paymentRequests.payerId, userId)),
+      ),
+    )
+    .limit(1);
+  if (!request) return null;
+  return { ...requestItem(userId, request), method: METHOD_LABEL.wallet, description: request.row.note };
 }

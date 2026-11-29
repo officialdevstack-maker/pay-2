@@ -156,7 +156,7 @@ Spurs product or approved merchant → authenticated checkout session → custom
 
 ### 6.9 Activity and payment detail
 
-- Activity can include merchant payments, transfers, requests, Wallet funding, and rewards only when data is reconciled from their owning services.
+- Activity includes merchant payments, completed transfers, and requests. Wallet funding remains in Wallet activity. Rewards remain with their owning service until it provides a reconciled contract.
 - Each entry shows its type, counterparty/merchant, amount, state, and time in Africa/Lagos.
 - A detail/receipt shows the authoritative reference and status. Provider references and raw provider descriptions are never shown.
 - A mixed activity feed must not imply all items share one ledger or settlement state.

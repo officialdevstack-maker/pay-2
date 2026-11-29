@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ListGroup } from '@/components/ui/list-group';
 import { ListRow } from '@/components/ui/list-row';
 import { formatActivityTime } from '@/lib/datetime';
-import type { ActivityItem } from '@/modules/activity';
+import { activityHref, type ActivityItem } from '@/modules/activity';
 
 export function RecentActivity({ items }: { items: ActivityItem[] }) {
   const headingId = useId();
@@ -16,7 +16,7 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
     <section aria-labelledby={headingId}>
       <div className="mb-3 flex items-center justify-between">
         <h2 id={headingId} className="type-heading">
-          Recent payments
+          Recent activity
         </h2>
         <Link href="/activity" className="type-body-sm inline-flex h-11 items-center px-2 font-medium text-primary">
           See all
@@ -24,7 +24,7 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
       </div>
       {items.length === 0 ? (
         <Card>
-          <EmptyState icon={Clock}>No payments yet.</EmptyState>
+          <EmptyState icon={Clock}>No activity yet.</EmptyState>
         </Card>
       ) : (
         <ListGroup>
@@ -35,6 +35,7 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
               title={item.title}
               subtitle={`${item.label} · ${formatActivityTime(item.createdAt)}`}
               trailing={<AmountDisplay kobo={item.amount} sign={item.kind} />}
+              href={activityHref(item)}
             />
           ))}
         </ListGroup>
