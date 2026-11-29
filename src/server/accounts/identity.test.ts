@@ -11,7 +11,7 @@ describe('verified Accounts identity lookup', () => {
     vi.stubEnv('ACCOUNTS_ISSUER', 'https://accounts.test/api/oidc');
     vi.stubEnv('ADMIN_CONFIG_URL', 'https://admin.test/api/config');
     vi.stubEnv('ADMIN_BOOTSTRAP_SECRET', 'b'.repeat(32));
-    const fetchMock = vi.fn((input: URL | RequestInfo) => {
+    const fetchMock = vi.fn((input: URL | RequestInfo, _options?: RequestInit) => {
       if (String(input).startsWith('https://admin.test/')) {
         return Promise.resolve(Response.json({
           app: 'pay',
@@ -19,7 +19,7 @@ describe('verified Accounts identity lookup', () => {
         }));
       }
       return Promise.resolve(
-        Response.json({ bvn: '12345678901', name: 'Test User', phoneNumber: '+2348012345678' }),
+        Response.json({ bvn: '12345678901', fullName: 'Test User', phone: '+2348012345678' }),
       );
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -37,7 +37,7 @@ describe('verified Accounts identity lookup', () => {
       String(input).startsWith('https://accounts.test/'),
     );
     expect(accountsCall).toBeDefined();
-    const [url, options] = accountsCall as [URL, RequestInit];
+    const [url, options] = accountsCall!;
     expect(String(url)).toBe('https://accounts.test/api/internal/users/42/bvn');
     expect(options.headers).toEqual({
       accept: 'application/json',

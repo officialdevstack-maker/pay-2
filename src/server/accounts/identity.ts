@@ -51,8 +51,8 @@ export async function getVerifiedAccountDetails(accountsSub: string): Promise<Ve
 
   const record = body as Record<string, unknown>;
   const bvn = record.bvn;
-  const name = record.name;
-  const phoneNumber = record.phoneNumber;
+  const name = record.fullName;
+  const phoneNumber = record.phone;
   if (
     (bvn !== null && (typeof bvn !== 'string' || !/^\d{11}$/.test(bvn))) ||
     (name !== null && typeof name !== 'string') ||
