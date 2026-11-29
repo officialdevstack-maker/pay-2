@@ -7,8 +7,17 @@ import { AppError } from '@/lib/errors';
 import type { Product } from './types';
 
 export type { Product } from './types';
-export { assertTransferAllowed } from './limits';
+export { assertDebitAllowed, assertTransferAllowed } from './limits';
 export { changePin, setPin, verifyPin } from './pin';
+
+export async function findWallet(userId: string, product: Product = 'pay') {
+  const [row] = await db
+    .select()
+    .from(wallets)
+    .where(and(eq(wallets.userId, userId), eq(wallets.product, product)))
+    .limit(1);
+  return row ?? null;
+}
 
 export async function ensureWallet(userId: string, product: Product = 'pay') {
   return db.transaction(async (tx) => {

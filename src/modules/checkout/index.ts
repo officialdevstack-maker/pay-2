@@ -23,6 +23,7 @@ export {
   type SessionStatus,
 } from './status';
 export { getTransferDetails, startBankTransfer, type TransferDetails } from './transfer';
+export { getCheckoutSummaryForWallet, payCheckoutWithWallet } from './wallet-pay';
 export {
   effectiveStatus,
   getCheckoutStatus,

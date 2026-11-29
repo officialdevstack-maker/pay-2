@@ -3,6 +3,7 @@
 import { Landmark } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { AmountDisplay } from '@/components/ui/amount-display';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -24,11 +25,13 @@ export function BankTransferPanel({
   amount,
   initial,
   initialWaiting = false,
+  walletAction,
 }: {
   sessionId: string;
   amount: string;
   initial: Details | null;
   initialWaiting?: boolean;
+  walletAction?: ReactNode;
 }) {
   const router = useRouter();
   const [details, setDetails] = useState<Details | null>(initial);
@@ -97,7 +100,8 @@ export function BankTransferPanel({
           <Banner tone="info">We are checking this payment. Do not start another payment while it is being confirmed.</Banner>
         ) : (
           <>
-            <Button size="lg" className="w-full" loading={busy} onClick={start}>
+            {walletAction}
+            <Button size="lg" variant={walletAction ? 'secondary' : 'primary'} className="w-full" loading={busy} onClick={start}>
               Pay by bank transfer
             </Button>
             <p className="type-body-sm text-muted">You are not charged until your transfer arrives.</p>

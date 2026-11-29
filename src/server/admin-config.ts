@@ -21,6 +21,7 @@ let loading: Promise<Record<string, string>> | undefined;
 const FEATURE_KEYS: Record<FeatureName, readonly string[]> = {
   cardTokenization: ['PAY_CARD_TOKENIZATION', 'PAY_METHOD_CARD_TOKENIZATION', 'PAY_CARD_TOKENIZATION_ENABLED'],
   walletBalance: ['PAY_FEATURE_WALLET_BALANCE'],
+  walletCheckout: ['PAY_FEATURE_WALLET_CHECKOUT'],
   send: ['PAY_FEATURE_SEND'],
   request: ['PAY_FEATURE_REQUEST'],
   scan: ['PAY_FEATURE_SCAN'],
@@ -176,6 +177,7 @@ export async function getPayPolicyConfig(): Promise<{
     features: {
       cardTokenization: asBoolean(config, FEATURE_KEYS.cardTokenization, FEATURES.cardTokenization),
       walletBalance: asBoolean(config, FEATURE_KEYS.walletBalance, FEATURES.walletBalance),
+      walletCheckout: asBoolean(config, FEATURE_KEYS.walletCheckout, FEATURES.walletCheckout),
       send: asBoolean(config, FEATURE_KEYS.send, FEATURES.send),
       request: asBoolean(config, FEATURE_KEYS.request, FEATURES.request),
       scan: asBoolean(config, FEATURE_KEYS.scan, FEATURES.scan),

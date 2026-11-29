@@ -6,6 +6,48 @@ import { ledgerAccounts, ledgerEntries, wallets } from '@/server/db/schema';
 import { getPayPolicyConfig } from '@/server/admin-config';
 import type { Product } from './types';
 
+export async function assertDebitAllowed(
+  tx: Tx,
+  input: { userId: string; product: Product; amount: bigint; enforceLimits: boolean },
+): Promise<{ ledgerAccountId: string }> {
+  if (input.amount <= 0n) throw new AppError('BAD_REQUEST', 'Payment amount must be positive.', 422);
+
+  const [wallet] = await tx
+    .select()
+    .from(wallets)
+    .where(and(eq(wallets.userId, input.userId), eq(wallets.product, input.product)))
+    .for('update')
+    .limit(1);
+  if (!wallet || wallet.status !== 'active') {
+    throw new AppError('WALLET_UNAVAILABLE', 'Your wallet is unavailable right now.', 403);
+  }
+  await tx.select().from(ledgerAccounts).where(eq(ledgerAccounts.id, wallet.ledgerAccountId)).for('update');
+  if (!input.enforceLimits) return { ledgerAccountId: wallet.ledgerAccountId };
+
+  const { walletLimits } = await getPayPolicyConfig();
+  const limits = walletLimits[input.product];
+  if (input.amount > limits.perTransferKobo) {
+    throw new AppError('TRANSFER_LIMIT_EXCEEDED', 'This payment is above your per-payment limit.', 422);
+  }
+
+  const now = new Date();
+  const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const [daily] = await tx
+    .select({ amount: sql<string>`coalesce(sum(${ledgerEntries.amount}), 0)::text` })
+    .from(ledgerEntries)
+    .where(
+      and(
+        eq(ledgerEntries.accountId, wallet.ledgerAccountId),
+        eq(ledgerEntries.direction, 'debit'),
+        gte(ledgerEntries.createdAt, dayStart),
+      ),
+    );
+  if (BigInt(daily?.amount ?? '0') + input.amount > limits.dailyDebitKobo) {
+    throw new AppError('DAILY_LIMIT_EXCEEDED', 'This payment would exceed your daily limit.', 422);
+  }
+  return { ledgerAccountId: wallet.ledgerAccountId };
+}
+
 export async function assertTransferAllowed(
   tx: Tx,
   input: { userId: string; recipientUserId: string; product: Product; amount: bigint },

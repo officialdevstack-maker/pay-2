@@ -12,12 +12,12 @@ export interface HomeData {
   activity: ActivityItem[];
 }
 
-export async function getHomeData(user: { id: string; sub: string }): Promise<HomeData> {
+export async function getHomeData(user: { id: string }): Promise<HomeData> {
   const { features } = await getPayPolicyConfig();
   const [methods, activity, wallet] = await Promise.all([
     listPaymentMethods(user.id),
     listActivity(user.id, 'all', 5),
-    getWalletBalance({ sub: user.sub, enabled: features.walletBalance }),
+    getWalletBalance({ userId: user.id, enabled: features.walletBalance }),
   ]);
   return { features, wallet, methods, activity };
 }

@@ -5,6 +5,7 @@
 export const FEATURES = {
   cardTokenization: false,
   walletBalance: false,
+  walletCheckout: false,
   send: false,
   request: false,
   scan: false,

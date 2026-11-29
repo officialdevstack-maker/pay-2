@@ -10,6 +10,9 @@ import { cn } from '@/lib/cn';
 import { formatReceiptDate } from '@/lib/datetime';
 import { getCheckoutStatus, getSessionForCheckout, getTransferDetails, returnHref } from '@/modules/checkout';
 import { requireUser } from '@/modules/identity';
+import { env } from '@/env';
+import { findWallet } from '@/modules/wallet';
+import { getPayPolicyConfig } from '@/server/admin-config';
 
 export const metadata = { title: 'Checkout' };
 
@@ -24,6 +27,16 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
   const back = returnHref(session, merchant, status);
   const transfer =
     status === 'open' || status === 'pending' ? await getTransferDetails(session.id) : null;
+  const { features } = await getPayPolicyConfig();
+  let walletHref: string | null = null;
+  if (status === 'open' && features.walletCheckout && env.WALLET_CHECKOUT_APPROVAL_URL) {
+    const wallet = await findWallet(user.id, 'wallet');
+    if (wallet?.status === 'active') {
+      const url = new URL(env.WALLET_CHECKOUT_APPROVAL_URL);
+      url.searchParams.set('session', session.id);
+      walletHref = url.toString();
+    }
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-5 pb-8 pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -61,6 +74,13 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
           amount={session.amount.toString()}
           initial={transfer}
           initialWaiting={status === 'pending'}
+          walletAction={
+            walletHref ? (
+              <a href={walletHref} className={buttonClasses('primary', 'lg', 'w-full')}>
+                Pay with Spurs Wallet
+              </a>
+            ) : undefined
+          }
         />
       ) : null}
 

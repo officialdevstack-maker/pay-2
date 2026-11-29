@@ -73,12 +73,14 @@ function ThemePreview({ theme, label }: { theme: 'light' | 'dark'; label: string
       </Section>
 
       <div role="group" aria-label="Wallet card states" className="space-y-3">
-        <WalletCard wallet={{ status: 'ok', balance: 2450000n }} addMoneyUrl="/" />
+        <WalletCard wallet={{ status: 'ok', balance: 2450000n }} walletUrl="/" />
+        <WalletCard wallet={{ status: 'not_opened' }} walletUrl="/" />
+        <WalletCard wallet={{ status: 'inactive' }} />
         <WalletCard wallet={{ status: 'unavailable' }} />
       </div>
 
       <Section title="Quick actions">
-        <QuickActions features={{ cardTokenization: false, walletBalance: true, send: true, request: true, scan: true, rewards: false }} />
+        <QuickActions features={{ cardTokenization: false, walletBalance: true, walletCheckout: false, send: true, request: true, scan: true, rewards: false }} />
       </Section>
 
       <Section title="Payment methods">

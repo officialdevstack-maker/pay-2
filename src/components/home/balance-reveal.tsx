@@ -14,7 +14,7 @@ export function BalanceReveal({ kobo }: { kobo: string }) {
         type="button"
         onClick={() => setHidden((value) => !value)}
         aria-pressed={hidden}
-        aria-label={hidden ? 'Show balance' : 'Hide balance'}
+        aria-label="Hide balance"
         className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted transition duration-press hover:bg-sunken active:bg-sunken"
       >
         {hidden ? (

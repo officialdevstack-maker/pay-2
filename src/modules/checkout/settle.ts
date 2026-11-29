@@ -12,13 +12,20 @@ export async function settleSession(
   idempotencyKey: string,
   tx?: Tx,
   method: CheckoutMethod = 'bank_transfer',
+  options: { sourceAccountId?: string } = {},
 ): Promise<{ reference: string; replayed: boolean }> {
   return tx
-    ? run(tx, sessionId, idempotencyKey, method)
-    : db.transaction((inner) => run(inner, sessionId, idempotencyKey, method));
+    ? run(tx, sessionId, idempotencyKey, method, options)
+    : db.transaction((inner) => run(inner, sessionId, idempotencyKey, method, options));
 }
 
-async function run(tx: Tx, sessionId: string, idempotencyKey: string, method: CheckoutMethod) {
+async function run(
+  tx: Tx,
+  sessionId: string,
+  idempotencyKey: string,
+  method: CheckoutMethod,
+  options: { sourceAccountId?: string },
+) {
   const [session] = await tx
     .select()
     .from(checkoutSessions)
@@ -58,7 +65,7 @@ async function run(tx: Tx, sessionId: string, idempotencyKey: string, method: Ch
       type: 'payment',
       idempotency: { scope: `checkout:${session.id}`, key: idempotencyKey },
       entries: [
-        { accountId: await systemAccountId('provider_clearing', tx), direction: 'debit', amount: session.amount },
+        { accountId: options.sourceAccountId ?? await systemAccountId('provider_clearing', tx), direction: 'debit', amount: session.amount },
         { accountId: merchant.ledgerAccountId, direction: 'credit', amount: session.amount },
       ],
       metadata: { session: session.reference, merchant: merchant.id, merchantReference: session.merchantReference },

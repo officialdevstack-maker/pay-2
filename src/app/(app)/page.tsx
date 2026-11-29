@@ -12,7 +12,7 @@ import { requireUser } from '@/modules/identity';
 
 export default async function HomePage() {
   const user = await requireUser();
-  const data = await getHomeData({ id: user.id, sub: user.sub });
+  const data = await getHomeData({ id: user.id });
   const accountsUrl = new URL(env.ACCOUNTS_ISSUER).origin;
 
   const setup: SetupItem[] = user.emailVerified ? [] : [{ label: 'Verify your email', href: accountsUrl }];
@@ -35,7 +35,7 @@ export default async function HomePage() {
 
       <div className="space-y-8">
         <SetupChecklist items={setup} />
-        <WalletCard wallet={data.wallet} addMoneyUrl={env.WALLET_APP_URL || undefined} />
+        <WalletCard wallet={data.wallet} walletUrl={env.WALLET_APP_URL || undefined} />
         <QuickActions features={data.features} />
 
         <section aria-labelledby="methods-heading" className="space-y-3">

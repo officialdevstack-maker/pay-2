@@ -5,9 +5,10 @@ import { Card } from '@/components/ui/card';
 import type { WalletBalanceResult } from '@/modules/wallet-client';
 import { BalanceReveal } from './balance-reveal';
 
-export function WalletCard({ wallet, addMoneyUrl }: { wallet: WalletBalanceResult; addMoneyUrl?: string }) {
+export function WalletCard({ wallet, walletUrl }: { wallet: WalletBalanceResult; walletUrl?: string }) {
   const headingId = useId();
-  if (wallet.status === 'disabled' && !addMoneyUrl) return null;
+  if (wallet.status === 'disabled') return null;
+  if (wallet.status === 'not_opened' && !walletUrl) return null;
 
   return (
     <section aria-labelledby={headingId}>
@@ -18,17 +19,28 @@ export function WalletCard({ wallet, addMoneyUrl }: { wallet: WalletBalanceResul
         {wallet.status === 'ok' ? (
           <>
             <BalanceReveal kobo={wallet.balance.toString()} />
+            {walletUrl ? (
+              <a href={walletUrl} className={buttonClasses('secondary', 'lg', 'w-full')}>
+                Add money
+              </a>
+            ) : null}
           </>
-        ) : wallet.status === 'unavailable' ? (
-          <Banner tone="warning">We could not load your Wallet balance. Try again shortly.</Banner>
+        ) : wallet.status === 'not_opened' ? (
+          <>
+            <p className="type-body">Open Spurs Wallet to add money and pay from your balance.</p>
+            {walletUrl ? (
+              <a href={walletUrl} className={buttonClasses('secondary', 'lg', 'w-full')}>
+                Open Spurs Wallet
+              </a>
+            ) : null}
+          </>
         ) : (
-          <p className="type-body-sm text-muted">Your balance and funding are managed in Spurs Wallet.</p>
+          <Banner tone="warning">
+            {wallet.status === 'inactive'
+              ? 'Your Wallet is unavailable right now.'
+              : 'We could not load your Wallet balance. Try again shortly.'}
+          </Banner>
         )}
-        {addMoneyUrl ? (
-          <a href={addMoneyUrl} className={buttonClasses('secondary', 'lg', 'w-full')}>
-            Add money
-          </a>
-        ) : null}
       </Card>
     </section>
   );
