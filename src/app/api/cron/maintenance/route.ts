@@ -5,10 +5,11 @@ import { AppError } from '@/lib/errors';
 import { route } from '@/lib/request';
 import '@/modules/checkout/register';
 import { expireStaleAttempts } from '@/modules/checkout';
-import { reconcileStaleFunding } from '@/modules/funding/reconcile';
 import { deliverMerchantWebhooks } from '@/modules/merchant-webhooks/delivery';
 import { enqueueExpiredCheckoutEvents } from '@/modules/merchant-webhooks';
 import { processPendingEvents } from '@/modules/payments';
+import { getReconciliationReport, runReconciliation } from '@/modules/reconciliation';
+import { logger } from '@/lib/logger';
 import { db } from '@/server/db/client';
 
 export const runtime = 'nodejs';
@@ -30,7 +31,11 @@ export const GET = route(async (request) => {
   const expiredEvents = await enqueueExpiredCheckoutEvents(50);
   const merchantWebhooks = await deliverMerchantWebhooks(50);
   const processed = await processPendingEvents(50);
-  const fundingReconciled = await reconcileStaleFunding(50);
+  const reconciled = await runReconciliation();
   await db.execute(sql`delete from rate_limits where window_started_at < now() - interval '1 day'`);
-  return Response.json({ ok: true, processed, expired, expiredEvents, merchantWebhooks, fundingReconciled });
+
+  const report = await getReconciliationReport();
+  if (!report.healthy) logger.error('reconciliation report is unhealthy', { report });
+
+  return Response.json({ ok: true, processed, expired, expiredEvents, merchantWebhooks, reconciled, healthy: report.healthy });
 });
