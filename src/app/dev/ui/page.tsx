@@ -114,7 +114,10 @@ function ThemePreview({ theme, label }: { theme: 'light' | 'dark'; label: string
 
       <div role="group" aria-label="Setup and help states" className="space-y-4">
         <SetupChecklist items={[{ label: 'Verify your email', href: '/' }]} />
-        <AsideCard title="Your details" action={<Link href="/">Manage in Spurs Accounts</Link>}>
+        <AsideCard
+          title="Your details"
+          action={<Link href="/" className="inline-flex min-h-11 items-center">Manage in Spurs Accounts</Link>}
+        >
           Your name and email come from your Spurs account.
         </AsideCard>
       </div>
@@ -195,14 +198,19 @@ function ThemePreview({ theme, label }: { theme: 'light' | 'dark'; label: string
       </Section>
 
       <Section title="Banners">
-        <Banner tone="info" action={<Link href="/">Verify</Link>}>Verify your email to send money.</Banner>
+        <Banner
+          tone="info"
+          action={<Link href="/" className="inline-flex min-h-11 items-center">Verify</Link>}
+        >
+          Verify your email to send money.
+        </Banner>
         <Banner tone="warning">This transfer is above your per-transfer limit.</Banner>
         <Banner tone="danger">This person cannot receive money right now.</Banner>
       </Section>
 
       <Section title="Empty state">
         <Card>
-          <EmptyState icon={Clock} action={<Link href="/">Add money</Link>}>
+          <EmptyState icon={Clock} action={<Link href="/" className="inline-flex min-h-11 items-center">Add money</Link>}>
             No activity yet. Add money to get started.
           </EmptyState>
         </Card>

@@ -20,7 +20,10 @@ export default async function PaymentMethodsPage() {
   return (
     <PageLayout
       aside={
-        <AsideCard title="Pay faster at checkout" action={<Link href="/activity">See your payments</Link>}>
+        <AsideCard
+          title="Pay faster at checkout"
+          action={<Link href="/activity" className="inline-flex min-h-11 items-center">See your payments</Link>}
+        >
           Once a card is saved, you can pay for Spurs products in a few taps.
         </AsideCard>
       }

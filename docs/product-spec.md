@@ -1,12 +1,12 @@
 # Spurs Pay: product spec
 
-Status: feature scope is a Google Pay-inspired consumer payments hub for Spurs and approved merchants. Spurs Wallet remains the sole balance and ledger owner. Wallet authorization, transfer/QR/rewards service contracts, bank-account linking, and card-provider treatment remain open decisions.
+Status: feature scope is a Google Pay-inspired consumer payments hub for Spurs and approved merchants. Wallet owns the customer experience, PIN screens and product rules; Pay hosts the `wallet`-product ledger behind its service API. Transfer/QR/rewards service contracts, bank-account linking, and card-provider treatment remain open decisions.
 
 ## 1. What Spurs Pay is
 
 Spurs Pay is a consumer payments hub and payment service for Spurs products and approved outside merchants. Customers can see their Spurs Wallet balance, send or request money, scan or show payment QR codes, pay merchants, manage payment methods, and review activity and rewards. Pay can also host checkout for Spurs-owned products and approved merchants.
 
-Spurs Wallet remains a separate service and the source of truth for customer balances, funds movement, and PIN authorization. Pay may present Wallet information and request Wallet actions through authenticated APIs, but must never create a second balance or independently debit Wallet funds. A customer-facing Add money flow in Pay must use the Wallet funding contract.
+Spurs Wallet owns the customer experience, PIN screens and product rules. Pay hosts the `wallet`-product ledger behind its authenticated service API, has no customer-facing balance of its own, and retires the legacy `product='pay'` wallet only after data reconciliation. A customer-facing Add money flow in Pay must use the Wallet funding contract.
 
 The first release serves Spurs products and approved external merchants. Spurs products use a private authenticated integration; external merchants use managed onboarding, scoped API credentials, signed payment webhooks, and settlement to their merchant accounts. Self-service merchant onboarding is not required for v1.
 
@@ -29,7 +29,7 @@ Primary device: mid-range Android over variable mobile data. Secondary: desktop 
 4. **Errors are directions.** Each error says what happened and what to do next.
 5. **Security that people can see.** Authentication, Wallet authorisation, and card authentication are explicit parts of checkout.
 6. **Spurs, not a vendor.** The customer never learns which payment provider is underneath (section 11).
-7. **One balance owner.** Spurs Wallet owns customer balances and authorizes Wallet debits. Pay may display the balance and provide entry points to Wallet actions, but cannot create a duplicate balance or ledger.
+7. **One balance owner.** Spurs Wallet owns the customer experience and product rules; Pay hosts the authoritative `wallet`-product ledger behind the service API. Wallet authorization is handed off from the Wallet service, and Pay never collects or exposes its PIN.
 
 ## 4. Scope for v1
 
@@ -258,8 +258,8 @@ Track these once analytics exist. Aim for direction, not vanity.
 
 | Decision | Why it matters |
 | --- | --- |
-| Wallet debit source of truth: Pay calls Wallet, or Wallet authorizes/debits through a Pay contract | Prevents double-spend and determines checkout authorization, idempotency, and ledger ownership |
-| Wallet PIN entry and verification handoff | Wallet owns the PIN; checkout cannot collect or verify it by assumption |
+| Wallet debit source of truth: Pay calls Wallet, or Wallet authorizes/debits through a Pay contract | Resolved: Pay hosts the `wallet`-product ledger and Wallet authorizes debit through the Pay service contract |
+| Wallet PIN entry and verification handoff | Resolved: Wallet collects the PIN and submits it to Pay; Pay verifies it only inside the service endpoint |
 | Wallet read/action API for Pay home, funding, transfers, and requests | Defines freshness, outages, authorization, idempotency, and which actions Wallet permits |
 | Transfer recipient identifiers and request lifecycle | Avoids account enumeration and defines pending, accepted, declined, and expired requests |
 | QR payload format, trust boundary, and merchant/recipient resolution | Determines safe scan/pay and receive-QR behavior |

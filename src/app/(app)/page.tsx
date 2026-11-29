@@ -22,10 +22,16 @@ export default async function HomePage() {
     <PageLayout
       aside={
         <>
-          <AsideCard title="Pay faster" action={<Link href="/payment-methods">View payment methods</Link>}>
+          <AsideCard
+            title="Pay faster"
+            action={<Link href="/payment-methods" className="inline-flex min-h-11 items-center">View payment methods</Link>}
+          >
             Save a card once, then pay at Spurs products and approved merchants in a few taps.
           </AsideCard>
-          <AsideCard title="Your details" action={<a href={accountsUrl}>Manage in Spurs Accounts</a>}>
+          <AsideCard
+            title="Your details"
+            action={<a href={accountsUrl} className="inline-flex min-h-11 items-center">Manage in Spurs Accounts</a>}
+          >
             Your name and email come from your Spurs account.
           </AsideCard>
         </>

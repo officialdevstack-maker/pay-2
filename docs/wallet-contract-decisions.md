@@ -257,12 +257,15 @@ Date
 
 0
 Ledger host
+Pay hosts the `wallet`-product ledger; Wallet owns the customer experience and product rules
 
 1
 Balance read
+Pay performs a live, read-only local lookup of the `wallet`-product ledger
 
 2
 PIN handoff
+Wallet collects the PIN and calls Pay's authenticated checkout service endpoint
 
 3
 Funding API

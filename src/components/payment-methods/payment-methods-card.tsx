@@ -10,7 +10,16 @@ export function PaymentMethodsCard({ methods, canAdd }: { methods: PaymentMethod
   if (methods.length === 0) {
     return (
       <Card>
-        <EmptyState icon={CreditCard} action={canAdd ? <Link href="/payment-methods/add">Add payment method</Link> : undefined}>
+        <EmptyState
+          icon={CreditCard}
+          action={
+            canAdd ? (
+              <Link href="/payment-methods/add" className="inline-flex min-h-11 items-center">
+                Add payment method
+              </Link>
+            ) : undefined
+          }
+        >
           No payment methods yet.
         </EmptyState>
       </Card>

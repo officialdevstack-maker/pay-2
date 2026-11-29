@@ -58,7 +58,7 @@ Review each screen at 360 px, 430 px and 1280 px wide, in light and dark.
 - [ ] Colour is never the only signal: status has an icon and text, errors have text
 - [ ] Every input has a visible label, errors are linked with `aria-describedby`, and `role="alert"` announces them
 - [ ] Icon-only buttons have an `aria-label`
-- [ ] Amounts have a spoken form (`aria-label`)
+- [ ] Amounts expose a spoken form to screen readers
 - [ ] Toasts and status changes use `aria-live`
 - [ ] Headings are in order, one `h1` per screen, landmarks present (`header`, `nav`, `main`)
 - [ ] Page zooms to 200% without loss of content or horizontal scroll

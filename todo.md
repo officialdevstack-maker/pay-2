@@ -1,6 +1,6 @@
 # Spurs Pay: Build TODO
 
-Spurs Pay is a consumer payments hub and hosted-checkout service for **Spurs-owned products and approved external merchants**. The hub UI ships behind feature flags; **Spurs Wallet remains the balance owner** and Pay must not create a duplicate balance. P2P and `product='pay'` wallet routes are legacy and must not be exposed as the new Pay flows until they use a verified Wallet-owned contract.
+Spurs Pay is a consumer payments hub and hosted-checkout service for **Spurs-owned products and approved external merchants**. The hub UI ships behind feature flags; **Wallet owns the customer experience, PIN screens and product rules, while Pay hosts the `wallet`-product ledger behind its service API**. P2P and `product='pay'` wallet routes are legacy and must not be exposed as the new Pay flows until they use a verified Wallet-owned contract.
 
 Tick items as they land. Do not start a phase until the previous phase's "Done when" is true.
 
@@ -177,8 +177,8 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [ ] Map the calling client id to its allowed product **server-side**, never from the request body
 - [ ] Endpoints under `/api/service/`: Wallet funding-account details, bank-transfer/card top-up initiation and status; Wallet balance, PIN, transfer, payout, and activity where required
 - [ ] Idempotency key required on every money endpoint, scoped by caller
-- [ ] Agree whether Pay asks Wallet to debit/authorize, or Wallet authorizes through a Pay contract. Establish one source of truth for Wallet debit and replay behavior.
-- [ ] Decide how checkout receives Wallet authorization without moving or storing the Wallet PIN in Pay.
+- [x] Agree whether Pay asks Wallet to debit/authorize, or Wallet authorizes through a Pay contract. Establish one source of truth for Wallet debit and replay behavior.
+- [x] Decide how checkout receives Wallet authorization without moving or storing the Wallet PIN in Pay.
 - [ ] Contract tests: a Wallet caller can act only on the Wallet product and cannot read or move Pay-product or other-product funds
 
 **Done when:** Wallet can securely retrieve funding details, initiate and reconcile top-ups, and perform only explicitly authorized operations for its own product.
@@ -190,7 +190,7 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [x] Build `/checkout/[id]`: summary, method choice, confirmation, pending/unknown outcome, success and failure
 - [x] Enforce merchant ownership for session lookup, status, activity, and return URLs; never trust browser-supplied merchant identity or redirect targets
 - [ ] Add payment-method storage for provider tokens and safe card display metadata only; never store PAN/CVV
-- [ ] Implement Spurs Wallet authorization using the agreed Wallet/Pay source-of-truth contract
+- [x] Implement Spurs Wallet authorization using the agreed Wallet/Pay source-of-truth contract
 - [ ] Implement card payment with approved tokenization and provider-neutral UI
 - [x] Implement bank-transfer checkout with verified webhook status and safe pending/retry handling
 - [x] Post a balanced `payment` transaction to the merchant ledger account; idempotent retries and linked reversals

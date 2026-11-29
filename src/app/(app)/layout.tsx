@@ -40,7 +40,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         {!user.emailVerified && (
           <div className="mb-2 px-5 md:px-6">
-            <Banner tone="info" action={<a href={accountsUrl}>Verify</a>}>
+            <Banner
+              tone="info"
+              action={<a href={accountsUrl} className="inline-flex min-h-11 items-center">Verify</a>}
+            >
               Verify your email to send money.
             </Banner>
           </div>
