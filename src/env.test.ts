@@ -51,6 +51,21 @@ describe('env', () => {
     await expect(load({ ACCOUNTS_CLIENT_SECRET: '' })).rejects.toThrow(/ACCOUNTS_CLIENT_SECRET/);
   });
 
+  it('does not require a separate SMTP configuration in production', async () => {
+    const { env } = await load({
+      NODE_ENV: 'production',
+      PIN_PEPPER: 'p'.repeat(32),
+      CONTACT_PEPPER: 'c'.repeat(32),
+      ADMIN_CONFIG_URL: 'https://admin.test/api/config',
+      ADMIN_BOOTSTRAP_SECRET: 'b'.repeat(32),
+      ADMIN_IDENTITY_PUBLIC_KEY: 'test public key',
+      PAYMENTS_WEBHOOK_TOKEN: 'w'.repeat(24),
+    });
+
+    expect(env).not.toHaveProperty('SMTP_URL');
+    expect(env).not.toHaveProperty('EMAIL_DRIVER');
+  });
+
   it('requires the Admin config endpoint and bootstrap secret in production', async () => {
     await expect(load({ NODE_ENV: 'production' })).rejects.toThrow(/ADMIN_CONFIG_URL/);
   });

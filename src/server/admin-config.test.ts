@@ -51,9 +51,6 @@ describe('admin payment config', () => {
     vi.stubEnv('DATABASE_URL', 'postgres://user:password@localhost/pay');
     vi.stubEnv('PIN_PEPPER', 'p'.repeat(32));
     vi.stubEnv('CONTACT_PEPPER', 'c'.repeat(32));
-    vi.stubEnv('EMAIL_DRIVER', 'smtp');
-    vi.stubEnv('SMTP_URL', 'smtp://localhost');
-    vi.stubEnv('EMAIL_FROM', 'pay@example.test');
     vi.stubEnv('PAYMENTS_WEBHOOK_TOKEN', 'w'.repeat(24));
     vi.stubEnv('ADMIN_IDENTITY_PUBLIC_KEY', 'test public key');
     vi.stubEnv('ADMIN_CONFIG_URL', 'http://admin.test/api/config');
