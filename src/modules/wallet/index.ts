@@ -10,7 +10,7 @@ export type { Product } from './types';
 export { assertDebitAllowed, assertTransferAllowed } from './limits';
 export { changePin, setPin, verifyPin } from './pin';
 
-export async function findWallet(userId: string, product: Product = 'pay') {
+export async function findWallet(userId: string, product: Product) {
   const [row] = await db
     .select()
     .from(wallets)
@@ -19,7 +19,7 @@ export async function findWallet(userId: string, product: Product = 'pay') {
   return row ?? null;
 }
 
-export async function ensureWallet(userId: string, product: Product = 'pay') {
+export async function ensureWallet(userId: string, product: Product) {
   return db.transaction(async (tx) => {
     // Serialise concurrent first-logins for the same user, so we never orphan a ledger account.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`wallet:${userId}:${product}`}))`);

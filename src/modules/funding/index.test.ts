@@ -95,4 +95,21 @@ integration('Wallet funding requests', () => {
       code: 'IDEMPOTENCY_MISMATCH',
     });
   });
+
+  it('rejects amounts outside the funding limits', async () => {
+    const user = await person();
+    const base = {
+      clientId: 'wallet-funding-test',
+      product: 'wallet' as const,
+      sub: user.accountsSub,
+      idempotencyKey: randomUUID().replace(/-/g, ''),
+    };
+
+    await expect(startFunding({ ...base, amount: 9_999n })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
+    await expect(startFunding({ ...base, amount: 5_000_001n })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
+  });
 });

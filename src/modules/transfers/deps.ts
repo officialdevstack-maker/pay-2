@@ -15,7 +15,7 @@ export async function enforceRate(action: Action, userId: string, ip?: string): 
   await Promise.all(limits);
 }
 
-export async function verifyTransactionPin(userId: string, pin: string, product: Product = 'pay'): Promise<void> {
+export async function verifyTransactionPin(userId: string, pin: string, product: Product): Promise<void> {
   await verifyPin(userId, product, pin);
 }
 

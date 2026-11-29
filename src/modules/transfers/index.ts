@@ -1,11 +1,4 @@
-export { sendMoney, transferBetweenUsers } from './send';
+export { transferBetweenUsers } from './send';
 export { listRecentRecipients, lookupRecipient } from './recipients';
-export { cleanNote, parseSendRequest, serializeSend } from './input';
-export type {
-  RecipientView,
-  SendInput,
-  SendResult,
-  Sender,
-  TransferCommand,
-  TransferOutcome,
-} from './types';
+export { cleanNote } from './input';
+export type { RecipientView, Sender, TransferCommand, TransferOutcome } from './types';

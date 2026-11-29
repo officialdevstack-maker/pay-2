@@ -28,7 +28,7 @@ try {
 
   try {
     const applied = await pool.query('select count(*)::int as n from drizzle.__drizzle_migrations');
-    console.log('Applied migrations recorded:', applied.rows[0].n, '(expected 7)');
+    console.log('Applied migrations recorded:', applied.rows[0].n, '(expected 17)');
   } catch (error) {
     if (error?.code !== '42P01' && error?.code !== '3F000') throw error;
     console.log('No drizzle.__drizzle_migrations table: migrations have never run on this DB.');

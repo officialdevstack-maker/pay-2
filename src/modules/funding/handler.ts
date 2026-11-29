@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, eq, or } from 'drizzle-orm';
-import { post, systemAccountId } from '@/modules/ledger';
+import { getBalance, post, systemAccountId } from '@/modules/ledger';
+import { getPayPolicyConfig } from '@/server/admin-config';
 import type { Tx } from '@/server/db/client';
 import { fundingRequests, wallets } from '@/server/db/schema';
 import type { ProviderEvent } from '@/server/providers';
@@ -97,6 +98,16 @@ export async function handleWalletFunding(event: Funding, tx: Tx): Promise<boole
     .limit(1);
   if (!wallet || wallet.status !== 'active') {
     await toSuspense(tx, event, 'wallet_unavailable', row.id);
+    await tx
+      .update(fundingRequests)
+      .set({ status: 'failed', resolvedAt: new Date() })
+      .where(eq(fundingRequests.id, row.id));
+    return true;
+  }
+
+  const { walletLimits } = await getPayPolicyConfig();
+  if ((await getBalance(wallet.ledgerAccountId, tx)) + event.amount > walletLimits.wallet.maxBalanceKobo) {
+    await toSuspense(tx, event, 'balance_limit', row.id);
     await tx
       .update(fundingRequests)
       .set({ status: 'failed', resolvedAt: new Date() })

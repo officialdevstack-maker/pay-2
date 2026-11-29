@@ -251,39 +251,14 @@ Until step 1 is answered, leave it alone.
 
 ## Decision log
 
-#
-Decision
-Chosen option
-Owner
-Date
-
-0
-Ledger host
-Pay hosts the `wallet`-product ledger; Wallet owns the customer experience and product rules
-
-1
-Balance read
-Pay performs a live, read-only local lookup of the `wallet`-product ledger
-
-2
-PIN handoff
-Wallet collects the PIN and calls Pay's authenticated checkout service endpoint
-
-3
-Funding API
-
-4
-Recipient identifiers and request lifecycle
-
-5
-QR format
-Resolved: merchant checkout QR is `/checkout/{session-id}` for this batch. Person receive QR is `/q/{token}`, uses a random 128-bit base64url token, and is rotatable. It carries no amount and resolves only to name and tag.
-
-6
-Rewards source
-
-7
-Items in the section 7 table
-
-8
-Legacy `pay` data plan
+| # | Decision | Chosen option | Owner | Date |
+|---|---|---|---|---|
+| 0 | Ledger host | Pay hosts the `wallet`-product ledger; Wallet owns the customer experience and product rules | | |
+| 1 | Balance read | Pay performs a live, read-only local lookup of the `wallet`-product ledger | | |
+| 2 | PIN handoff | Wallet collects the PIN and calls Pay's authenticated checkout service endpoint | | |
+| 3 | Funding API | Bank transfer only for v1. `POST /api/service/funding/bank-transfer` (amount required) and `GET /api/service/funding/{fundingId}?sub=`. Dynamic per-request accounts; credits via `funding.received`; unmatched, wrong-amount, expired, unavailable-wallet and over-balance deposits go to suspense. | | |
+| 4 | Recipient identifiers and request lifecycle | | | |
+| 5 | QR format | Merchant checkout QR is `/checkout/{session-id}`. Person receive QR is `/q/{token}`. | | |
+| 6 | Rewards source | | | |
+| 7 | Items in the section 7 table | | | |
+| 8 | Legacy `pay` data | Checked with `npm run check:legacy-pay`. Balances (if any) moved to the `wallet` product via the internal admin route. Pay wallets are no longer created at sign-in; `/api/transfers` and `sendMoney` removed. The `'pay'` product value stays until history is archived. | | |

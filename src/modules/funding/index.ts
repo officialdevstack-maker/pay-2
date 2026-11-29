@@ -76,6 +76,11 @@ export async function startFunding(input: {
       fields: ['amountKobo'],
     });
   }
+  if (input.amount < FUNDING.minAmountKobo || input.amount > FUNDING.maxAmountKobo) {
+    throw new AppError('VALIDATION_FAILED', 'This amount is outside the funding limits.', 422, {
+      fields: ['amountKobo'],
+    });
+  }
 
   const [user] = await db
     .select({ id: payUsers.id })

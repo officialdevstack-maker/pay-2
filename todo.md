@@ -118,7 +118,7 @@ src/
 - [x] Require `email_verified` before current send/withdraw actions; show a clear "verify your email" error
 - [ ] Step-up: helper requests `prompt=login&max_age=300`; consumers will be added with change-PIN and add-bank flows
 - [x] Map `sub` (Accounts user id) to `pay_users` on first login
-- [ ] Stop creating `product='pay'` customer wallets on first login after legacy balances and funding records are reconciled; do not delete data without a migration plan
+- [x] Stop creating `product='pay'` customer wallets on first login after legacy balances and funding records are reconciled
 
 **Done when:** the Accounts client is registered and the login/logout smoke test passes; DB-gated tests cover login, logout, expiry, concurrent refresh and suspension, and no token appears in any client response.
 

@@ -6,11 +6,8 @@ import { hasClaim, post } from '@/modules/ledger';
 import { ensureWallet } from '@/modules/wallet';
 import { db, type Tx } from '@/server/db/client';
 import { beneficiaries } from '@/server/db/schema';
-import { assertCanSend, enforceRate, notifyTransfer, verifyTransactionPin } from './deps';
-import { resolveRecipientByTag } from './recipients';
-import type { SendInput, SendResult, Sender, TransferCommand, TransferOutcome } from './types';
-
-const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{16,128}$/;
+import { assertCanSend, notifyTransfer, verifyTransactionPin } from './deps';
+import type { TransferCommand, TransferOutcome } from './types';
 
 async function rememberRecipient(tx: Tx, ownerId: string, recipientId: string): Promise<void> {
   await tx
@@ -87,41 +84,4 @@ export async function transferBetweenUsers(command: TransferCommand): Promise<Tr
   }
 
   return { reference: posted.reference, createdAt: posted.createdAt, replayed: posted.replayed };
-}
-
-export async function sendMoney(
-  sender: Sender,
-  input: SendInput,
-  options: { ip?: string } = {},
-): Promise<SendResult> {
-  await enforceRate('send', sender.id, options.ip);
-  if (!IDEMPOTENCY_KEY.test(input.idempotencyKey)) {
-    throw new AppError('BAD_REQUEST', 'A valid Idempotency-Key header is required.', 400);
-  }
-  if (input.amount <= 0n) throw new AppError('VALIDATION_FAILED', 'Enter an amount above ₦0.', 422);
-
-  const recipient = await resolveRecipientByTag(input.recipientTag);
-  if (recipient.userId === sender.id) {
-    throw new AppError('SELF_TRANSFER', 'You cannot send money to yourself.', 422);
-  }
-
-  const outcome = await transferBetweenUsers({
-    product: 'pay',
-    sender,
-    recipient: { id: recipient.userId, name: recipient.name },
-    amount: input.amount,
-    note: input.note,
-    pin: input.pin,
-    idempotency: { scope: sender.id, key: `p2p:${input.idempotencyKey}` },
-    sideEffects: true,
-  });
-
-  return {
-    reference: outcome.reference,
-    amount: input.amount,
-    recipient: { name: recipient.name, tag: recipient.tag },
-    note: input.note,
-    createdAt: outcome.createdAt,
-    replayed: outcome.replayed,
-  };
 }
