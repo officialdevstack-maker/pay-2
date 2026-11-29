@@ -196,6 +196,28 @@ Send, Request, Scan, and Add money start from clearly labeled Home actions. Thei
 
 NFC tap-to-pay is a later native-app phase and is not represented as a working web action.
 
+## 6. Scan QR `/scan`
+
+```
+┌──────────────────────────┐
+│ ‹ Home                   │
+│ Scan QR                  │
+│                          │
+│ [ Scan with camera ]     │
+│                          │
+│ Payment link             │
+│ [____________________]   │
+│ [ Open payment ]         │
+└──────────────────────────┘
+```
+
+- The route appears only while the `scan` feature flag is enabled.
+- Camera scanning uses `BarcodeDetector` when available. Browsers without it show the paste-link fallback.
+- The server accepts only an HTTPS or matching local-origin checkout URL for `/checkout/{uuid}`. Query parameters, fragments and credentials do not affect resolution.
+- A resolved code opens `/checkout/[id]`; it never starts or approves a payment.
+- The checkout page owns the verified merchant, amount, expiry and confirmation state.
+- A static or printed QR pointing at one checkout session binds to the first customer who opens it. Merchants need a fresh session per sale.
+
 ## Rewards
 
 Show a rewards summary and history only when backed by the rewards service. Label pending, available, redeemed, expired, and reversed states accurately. Do not promise redemption or treat rewards as spendable Wallet funds unless the service confirms it.

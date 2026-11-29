@@ -172,7 +172,7 @@ Principle from the spec: a QR code identifies something. It never authorizes a p
 **Recommendation:**
 
 - The payload is **only an HTTPS URL** with an opaque, unguessable id. No names, amounts or account data.
-- **Merchant QR:** the existing `/checkout/[id]` URL. It already works, with the session's amount, merchant and expiry server-owned.
+- **Merchant QR:** the existing `/checkout/[id]` URL. This is the merchant QR format for the first batch. It carries no merchant name or amount; Pay resolves the session server-side and the checkout page shows the verified merchant and amount. A session is not reusable for unrelated sales because its binding and status are session-owned.
 - **Person receive QR:** `/q/{token}`, a random 128-bit token the user can rotate. It resolves server-side to the user's tag and display name. It carries no amount, so the payer enters one and goes through normal Send authorization.
 - **Scanner:** resolves the URL server-side, then shows the verified merchant or person and the exact amount before any authorization. Expired, malformed and already-paid requests each have their own message.
 - **Web camera scanning:** the `BarcodeDetector` API is not available everywhere (Safari). Plan on a small JS decoder library, or a "paste or open link" fallback. Decide whether v1 needs in-browser scanning at all, because phone cameras already open URLs from QR codes.
@@ -275,6 +275,7 @@ Recipient identifiers and request lifecycle
 
 5
 QR format
+Resolved: merchant checkout QR is `/checkout/{session-id}` for this batch. Person receive QR remains out of scope.
 
 6
 Rewards source

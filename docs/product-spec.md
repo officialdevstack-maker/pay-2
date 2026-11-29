@@ -196,6 +196,7 @@ The checkout contract must define stable `AppError` codes before the UI is built
 | `MERCHANT_UNAVAILABLE` | Explain the merchant cannot take payments right now and keep the customer on a safe return path. |
 | `CHECKOUT_UNAVAILABLE` | Explain that this checkout is no longer available and offer a safe return to the merchant. |
 | `CHECKOUT_CANCELLED` | Explain that the checkout was cancelled and offer a return to the merchant. |
+| `SCAN_INVALID` | Explain that the code is not a Spurs payment and keep the customer on `/scan` with a safe paste retry. |
 | Wallet unavailable or insufficient | Do not debit; offer another available payment method |
 | Card authentication/decline | Show a plain, provider-neutral explanation and allow a safe retry or another method |
 | Bank transfer awaiting confirmation | Show the transfer instructions and pending state; do not claim success |
@@ -262,7 +263,7 @@ Track these once analytics exist. Aim for direction, not vanity.
 | Wallet PIN entry and verification handoff | Resolved: Wallet collects the PIN and submits it to Pay; Pay verifies it only inside the service endpoint |
 | Wallet read/action API for Pay home, funding, transfers, and requests | Defines freshness, outages, authorization, idempotency, and which actions Wallet permits |
 | Transfer recipient identifiers and request lifecycle | Avoids account enumeration and defines pending, accepted, declined, and expired requests |
-| QR payload format, trust boundary, and merchant/recipient resolution | Determines safe scan/pay and receive-QR behavior |
+| QR payload format, trust boundary, and merchant/recipient resolution | Merchant QR is `/checkout/{session-id}` and is resolved server-side; person receive QR remains out of scope |
 | Rewards source, eligibility, redemption, expiry, and reversal | Prevents Pay from showing or redeeming fictitious or non-spendable rewards |
 | Bank-account linking and ownership verification | Required before Pay can present a bank account as a saved payment method |
 | External checkout customer identity: Spurs Account required or guest card checkout | Determines account creation, saved-card access, Wallet availability, and checkout session binding |
