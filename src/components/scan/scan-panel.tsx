@@ -98,7 +98,6 @@ export function ScanPanel() {
     <div className="space-y-6">
       {scanning ? (
         <div className="space-y-3">
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption -- live camera preview, no audio */}
           <video
             ref={videoRef}
             muted

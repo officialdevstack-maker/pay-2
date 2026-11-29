@@ -222,7 +222,7 @@ NFC tap-to-pay is a later native-app phase and is not represented as a working w
 
 Show a rewards summary and history only when backed by the rewards service. Label pending, available, redeemed, expired, and reversed states accurately. Do not promise redemption or treat rewards as spendable Wallet funds unless the service confirms it.
 
-## 6. Settings `/settings`
+## 7. Settings `/settings`
 
 ```
 ┌──────────────────────────┐
