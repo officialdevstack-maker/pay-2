@@ -39,7 +39,7 @@ describe('verified Accounts identity lookup', () => {
     expect(accountsCall).toBeDefined();
     const [url, options] = accountsCall!;
     expect(String(url)).toBe('https://accounts.test/api/internal/users/42/bvn');
-    expect(options.headers).toEqual({
+    expect(options?.headers).toEqual({
       accept: 'application/json',
       'x-internal-secret': 'test-internal-secret',
     });
