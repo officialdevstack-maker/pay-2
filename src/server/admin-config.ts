@@ -117,6 +117,7 @@ export async function getPayPolicyConfig(): Promise<{
   features: FeatureFlags;
   fees: {
     cardFundingBps: number;
+    flatFeeKobo: bigint;
   };
   walletLimits: {
     pay: {
@@ -135,7 +136,7 @@ export async function getPayPolicyConfig(): Promise<{
   const config = await getAdminPayConfig().catch(() => ({} as Record<string, string>));
 
   type ManagedPolicy = {
-    fees?: { cardFundingBps?: number };
+    fees?: { cardFundingBps?: number; flatFeeKobo?: string };
     limits?: {
       perTransferKobo?: string;
       dailyDebitKobo?: string;
@@ -186,6 +187,9 @@ export async function getPayPolicyConfig(): Promise<{
     fees: {
       cardFundingBps: managed?.fees?.cardFundingBps
         ?? asNumber(config, ['PAY_CARD_FUNDING_BPS', 'PAY_FEE_CARD_FUNDING_BPS'], FEES.cardFundingBps),
+      flatFeeKobo: managed?.fees?.flatFeeKobo
+        ? BigInt(managed.fees.flatFeeKobo)
+        : asBigInt(config, ['PAY_FLAT_FEE_KOBO', 'PAY_FEE_FLAT_KOBO'], FEES.flatFeeKobo),
     },
     walletLimits: {
       pay: {

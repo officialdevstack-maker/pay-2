@@ -6,6 +6,7 @@ import { newReference } from '@/lib/ids';
 import { db } from '@/server/db/client';
 import { checkoutSessions, merchants } from '@/server/db/schema';
 import { getPayPolicyConfig } from '@/server/admin-config';
+import { percentOf } from '@/lib/money';
 import type { CheckoutSession, CreateSessionInput, Merchant } from './types';
 
 export async function findMerchantByClient(clientId: string): Promise<Merchant> {
@@ -27,7 +28,12 @@ export async function createSession(
   input: CreateSessionInput,
 ): Promise<{ session: CheckoutSession; replayed: boolean }> {
   const requestHash = hashOf(input);
-  const { checkout } = await getPayPolicyConfig();
+  const { checkout, fees } = await getPayPolicyConfig();
+  const feeAmount = percentOf(input.amount, fees.cardFundingBps) + fees.flatFeeKobo;
+  if (feeAmount > input.amount) {
+    throw new AppError('INVALID_AMOUNT', 'The fee cannot exceed the checkout amount.', 422);
+  }
+  const netAmount = input.amount - feeAmount;
 
   const [created] = await db
     .insert(checkoutSessions)
@@ -37,6 +43,10 @@ export async function createSession(
       merchantReference: input.merchantReference,
       description: input.description,
       amount: input.amount,
+      feeBps: fees.cardFundingBps,
+      flatFeeKobo: fees.flatFeeKobo,
+      feeAmount,
+      netAmount,
       idempotencyKey: input.idempotencyKey,
       requestHash,
       expiresAt: new Date(Date.now() + checkout.sessionTtlSeconds * 1000),

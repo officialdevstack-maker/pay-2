@@ -226,6 +226,9 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [ ] Add money: link to the Wallet app only when `WALLET_APP_URL` is configured and the Wallet funding flow is ready
 
 ### Phase 10: Reconciliation, reversals, and merchant settlement
+- [x] Record the initial settlement decision set in `docs/settlement-decisions.md`
+- [x] Set checkout fee to 250 bps (2.5%) and a zero flat fee; snapshot fee/net amounts on checkout sessions
+- [x] Add fee posting to `settleSession`, with webhook `feeAmount` and `netAmount`
 - [ ] Reconcile pending checkout and funding attempts against provider status; safely resolve stuck and unknown outcomes
 - [ ] On payment reversal/refund, create linked ledger reversals and notify only after server confirmation
 - [ ] Reconcile provider clearing and settlement accounts; unmatched funding goes to `suspense`

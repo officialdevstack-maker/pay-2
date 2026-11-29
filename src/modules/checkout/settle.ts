@@ -66,9 +66,16 @@ async function run(
       idempotency: { scope: `checkout:${session.id}`, key: idempotencyKey },
       entries: [
         { accountId: options.sourceAccountId ?? await systemAccountId('provider_clearing', tx), direction: 'debit', amount: session.amount },
-        { accountId: merchant.ledgerAccountId, direction: 'credit', amount: session.amount },
+        { accountId: merchant.ledgerAccountId, direction: 'credit', amount: session.netAmount },
+        { accountId: await systemAccountId('fees', tx), direction: 'credit', amount: session.feeAmount },
       ],
-      metadata: { session: session.reference, merchant: merchant.id, merchantReference: session.merchantReference },
+      metadata: {
+        session: session.reference,
+        merchant: merchant.id,
+        merchantReference: session.merchantReference,
+        feeAmount: session.feeAmount.toString(),
+        netAmount: session.netAmount.toString(),
+      },
     },
     tx,
   );
@@ -94,6 +101,8 @@ async function run(
         merchantReference: session.merchantReference,
         transactionReference: posted.reference,
         amount: session.amount.toString(),
+        feeAmount: session.feeAmount.toString(),
+        netAmount: session.netAmount.toString(),
         currency: session.currency,
         paidAt: paidAt.toISOString(),
       },

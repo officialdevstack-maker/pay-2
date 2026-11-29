@@ -7,6 +7,7 @@ import type { Kobo } from '@/lib/money';
 import { resolveCheckoutAttempt } from '@/modules/checkout/attempts';
 import { handleCheckoutFunding } from '@/modules/checkout/transfer-handler';
 import { handleWalletFunding } from '@/modules/funding/handler';
+import { reconcileStaleFunding } from '@/modules/funding/reconcile';
 import { checkInvariants, getBalance, hasClaim, systemAccountId } from '@/modules/ledger';
 import { getPayPolicyConfig } from '@/server/admin-config';
 import { db } from '@/server/db/client';
@@ -175,12 +176,13 @@ export async function reconcileWalletAttempts(limit = 50) {
 }
 
 export async function runReconciliation() {
-  const [funding, transfers, wallet] = await Promise.all([
+  const [funding, transfers, wallet, stale] = await Promise.all([
     reconcileFunding(),
     reconcileCheckoutTransfers(),
     reconcileWalletAttempts(),
+    reconcileStaleFunding(),
   ]);
-  return { funding, transfers, wallet };
+  return { funding, transfers, wallet, stale };
 }
 
 const ageSeconds = (date: Date | null) => (date ? Math.floor((Date.now() - date.getTime()) / 1000) : null);

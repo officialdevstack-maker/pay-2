@@ -1,11 +1,14 @@
 import 'server-only';
 import { and, eq, lt, or } from 'drizzle-orm';
+import { getPayPolicyConfig } from '@/server/admin-config';
 import { db } from '@/server/db/client';
 import { fundingRequests } from '@/server/db/schema';
 
 export async function reconcileStaleFunding(limit = 50): Promise<number> {
   const now = new Date();
   const creationCutoff = new Date(now.getTime() - 10 * 60 * 1000);
+  const { checkout } = await getPayPolicyConfig();
+  const closeCutoff = new Date(now.getTime() - checkout.attemptGraceSeconds * 1000);
 
   const toUnknown = await db
     .select({ id: fundingRequests.id })
@@ -34,7 +37,7 @@ export async function reconcileStaleFunding(limit = 50): Promise<number> {
     .where(
       and(
         or(eq(fundingRequests.status, 'pending'), eq(fundingRequests.status, 'unknown')),
-        lt(fundingRequests.expiresAt, now),
+        lt(fundingRequests.expiresAt, closeCutoff),
       ),
     )
     .limit(limit);

@@ -127,6 +127,13 @@
       "when": 1795957881964,
       "tag": "0017_motionless_cassandra_nova",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795958388166,
+      "tag": "0018_normal_freak",
+      "breakpoints": true
     }
   ]
 }
