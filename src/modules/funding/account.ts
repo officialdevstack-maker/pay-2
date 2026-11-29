@@ -1,5 +1,4 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
 import type { Kobo } from '@/lib/money';
 import { createPaymentAccount } from '@/server/providers/payment-account';
 import type { FundingAccount } from '@/server/providers/types';

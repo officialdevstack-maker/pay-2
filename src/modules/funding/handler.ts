@@ -39,9 +39,25 @@ export async function handleWalletFunding(event: Funding, tx: Tx): Promise<boole
   const byAccount = event.accountNumber
     ? matches.find((row) => row.accountNumber === event.accountNumber)
     : undefined;
-  if (byReference && byAccount && byReference.id !== byAccount.id) return false;
+  if (byReference && byAccount && byReference.id !== byAccount.id) {
+    await toSuspense(tx, event, 'identifier_mismatch');
+    return true;
+  }
   const row = byReference ?? byAccount;
   if (!row) return false;
+  if (
+    (event.reference && row.reference !== event.reference) ||
+    (event.accountNumber && row.accountNumber !== event.accountNumber)
+  ) {
+    await toSuspense(tx, event, 'identifier_mismatch', row.id);
+    if (row.status === 'creating') {
+      await tx
+        .update(fundingRequests)
+        .set({ status: 'failed', resolvedAt: new Date() })
+        .where(eq(fundingRequests.id, row.id));
+    }
+    return true;
+  }
 
   if (row.amount !== event.amount) {
     await toSuspense(tx, event, 'amount_mismatch', row.id);

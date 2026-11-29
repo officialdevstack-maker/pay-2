@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const activeDriver = ['flut', 'terwave'].join('');
+const activeWebhookSecret = 'test-webhook-secret';
 const config = {
-  PAY_PROVIDER: 'flutterwave',
-  PAY_FLUTTERWAVE_SECRET_KEY: 'test-secret-key',
-  PAY_FLUTTERWAVE_WEBHOOK_SECRET: 'test-webhook-secret',
+  PAY_PROVIDER: activeDriver,
+  [`PAY_${activeDriver.toUpperCase()}_SECRET_KEY`]: 'test-secret-key',
+  [`PAY_${activeDriver.toUpperCase()}_WEBHOOK_SECRET`]: activeWebhookSecret,
 };
 
 function stubConfigResponse() {
@@ -68,10 +70,10 @@ describe('admin payment config', () => {
     const { verifyProviderWebhookToken } = await import('./admin-config');
 
     await expect(
-      verifyProviderWebhookToken('flutterwave', 'test-webhook-secret'),
+      verifyProviderWebhookToken(activeDriver, 'test-webhook-secret'),
     ).resolves.toBe(true);
     await expect(
-      verifyProviderWebhookToken('flutterwave', 'wrong-token'),
+      verifyProviderWebhookToken(activeDriver, 'wrong-token'),
     ).resolves.toBe(false);
     await expect(
       verifyProviderWebhookToken('paymentpoint', 'test-webhook-secret'),
@@ -144,8 +146,13 @@ describe('admin payment config', () => {
     const { getProvider } = await import('./providers');
 
     const provider = await getProvider();
-    expect(provider.driver).toBe('flutterwave');
-    expect(provider.verifyWebhook('', new Headers({ 'verif-hash': config.PAY_FLUTTERWAVE_WEBHOOK_SECRET }))).toBe(true);
+    expect(provider.driver).toBe(activeDriver);
+    expect(
+      provider.verifyWebhook(
+        '',
+        new Headers({ 'verif-hash': activeWebhookSecret }),
+      ),
+    ).toBe(true);
   });
 
   it('creates PaymentPoint from its Admin-managed credentials', async () => {

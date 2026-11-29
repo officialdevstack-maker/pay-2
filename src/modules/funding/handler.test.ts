@@ -83,6 +83,20 @@ integration('Wallet funding webhook handler', () => {
     expect(saved?.status).toBe('failed');
   });
 
+  it('sends conflicting account and reference identifiers to suspense', async () => {
+    const { wallet, request } = await setup(12_500n);
+    const suspenseId = await systemAccountId('suspense');
+    const before = await getBalance(suspenseId);
+    const conflicting: Funding = {
+      ...event(request, 12_500n),
+      accountNumber: '9899999999',
+    };
+
+    expect(await run(conflicting)).toBe(true);
+    expect(await getBalance(wallet.ledgerAccountId)).toBe(0n);
+    expect(await getBalance(suspenseId)).toBe(before + 12_500n);
+  });
+
   it('does not credit a second deposit to an already credited request', async () => {
     const { wallet, request } = await setup(12_500n);
     const suspenseId = await systemAccountId('suspense');
