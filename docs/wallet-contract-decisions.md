@@ -109,15 +109,17 @@ Wallet owns the UI. Pay owns bank-transfer account creation and the credit.
 Endpoints (service-authenticated):
 
 ```
-POST /api/service/funding/bank-transfer   Idempotency-Key, { sub, amountKobo? }
+POST /api/service/funding/bank-transfer   Idempotency-Key, { sub, amountKobo }
   -> { transfer: { bankName, accountName, accountNumber, expiresAt }, fundingId }
-GET  /api/service/funding/{fundingId}     -> { status: pending | credited | failed | unknown }
+GET  /api/service/funding/{fundingId}?sub={sub}
+                                          -> { status: pending | credited | failed | unknown }
 ```
 
 Notes:
 
-- `createFundingAccount` is **not enabled** in either real adapter (`notEnabled()` in Flutterwave and PaymentPoint). Real funding needs adapter work and the provider's KYC fields (BVN for one, name and phone for the other, both from Accounts).
-- The credit goes through the existing `funding.received` handler. Replace the legacy `product='pay'` handler with one that credits the `wallet` product, keyed by the provider event id. Unmatched or wrong-amount deposits go to `suspense`.
+- Funding uses a dynamic, amount-bound account. Providers declare the verified Accounts identity fields they need; static `createFundingAccount` remains unused.
+- The `funding.received` handler matches Wallet requests before checkout transfers, credits the `wallet` product using the provider event id as its idempotency key, and sends unmatched, expired, repeated, or wrong-amount deposits to `suspense`.
+- Funding status is scoped to the calling Wallet client and the `sub` supplied at creation; unknown or non-owned IDs return `unknown`.
 - Card top-up stays off until the card form decision (section 9) is made.
 
 **Recommendation:** bank transfer only for v1. Pay's Add money button links out to Wallet and never has its own page.

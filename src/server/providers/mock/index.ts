@@ -14,6 +14,7 @@ const transfers = new Map<string, TransferResult>();
 
 export const mockProvider: PaymentProvider = {
   driver: 'mock',
+  requiredIdentity: [],
 
   async listBanks() {
     return [

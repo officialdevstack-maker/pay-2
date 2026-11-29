@@ -578,6 +578,48 @@ export const checkoutTransfers = pgTable(
   (t) => [check('checkout_transfers_account_chk', sql`${t.accountNumber} ~ '^[0-9]{10}$'`)],
 );
 
+export const fundingRequests = pgTable(
+  'funding_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => payUsers.id),
+    clientId: text('client_id').notNull(),
+    product: text('product').$type<'wallet'>().notNull().default('wallet'),
+    amount: bigint('amount', { mode: 'bigint' }).notNull(),
+    reference: text('reference').notNull().unique(),
+    idempotencyKey: text('idempotency_key').notNull(),
+    requestHash: text('request_hash').notNull(),
+    accountNumber: text('account_number').unique(),
+    accountName: text('account_name'),
+    bankName: text('bank_name'),
+    providerRef: text('provider_ref'),
+    status: text('status')
+      .$type<'creating' | 'pending' | 'credited' | 'failed' | 'unknown'>()
+      .notNull()
+      .default('creating'),
+    transactionId: uuid('transaction_id').references(() => transactions.id),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('funding_requests_client_user_key_uq').on(t.clientId, t.userId, t.idempotencyKey),
+    index('funding_requests_user_status_idx').on(t.userId, t.status, t.createdAt),
+    check('funding_requests_product_chk', sql`${t.product} = 'wallet'`),
+    check('funding_requests_amount_chk', sql`${t.amount} > 0`),
+    check('funding_requests_reference_chk', sql`${t.reference} ~ '^SPY_[A-Z0-9]{16}$'`),
+    check('funding_requests_idempotency_key_chk', sql`${t.idempotencyKey} ~ '^[A-Za-z0-9_-]{16,128}$'`),
+    check('funding_requests_request_hash_chk', sql`${t.requestHash} ~ '^[a-f0-9]{64}$'`),
+    check('funding_requests_account_number_chk', sql`${t.accountNumber} is null or ${t.accountNumber} ~ '^[0-9]{8,20}$'`),
+    check(
+      'funding_requests_status_chk',
+      sql`${t.status} in ('creating', 'pending', 'credited', 'failed', 'unknown')`,
+    ),
+  ],
+);
+
 export const paymentMethods = pgTable(
   'payment_methods',
   {

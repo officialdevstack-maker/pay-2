@@ -4,9 +4,10 @@ import { eq } from 'drizzle-orm';
 import { AppError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
 import { db } from '@/server/db/client';
-import { checkoutTransfers, payUsers } from '@/server/db/schema';
-import { getProvider, isBrandSafe, mapProviderError, ProviderError } from '@/server/providers';
-import { getVerifiedAccountDetails } from '@/server/accounts/identity';
+import { checkoutTransfers } from '@/server/db/schema';
+import { isBrandSafe, mapProviderError, ProviderError } from '@/server/providers';
+import { createPaymentAccount } from '@/server/providers/payment-account';
+import type { FundingAccount } from '@/server/providers/types';
 import { beginCheckoutAttempt, resolveCheckoutAttempt } from './attempts';
 import { getCheckoutStatus, getSessionForCheckout } from './view';
 
@@ -64,47 +65,15 @@ export async function startBankTransfer(
     );
   }
 
-  let account;
+  let account: FundingAccount;
   try {
-    const provider = await getProvider();
-    const accountDetails = {
+    account = await createPaymentAccount({
+      userId,
       reference: session.reference,
       amount: session.amount,
       name: `Spurs Pay ${merchant.name}`.slice(0, 40),
       expiresAt: session.expiresAt,
-    };
-    if (provider.driver === 'flutterwave' || provider.driver === 'paymentpoint') {
-      const [payUser] = await db
-        .select({ accountsSub: payUsers.accountsSub })
-        .from(payUsers)
-        .where(eq(payUsers.id, userId))
-        .limit(1);
-      if (!payUser) throw new AppError('UNAUTHENTICATED', 'Sign in to continue.', 401);
-
-      const identity = await getVerifiedAccountDetails(payUser.accountsSub);
-      if (provider.driver === 'flutterwave' && (!identity.bvn || !identity.name)) {
-        throw new AppError(
-          'VALIDATION_FAILED',
-          'Verify your BVN and name in Spurs Accounts before requesting bank transfer instructions.',
-          422,
-        );
-      }
-      if (provider.driver === 'paymentpoint' && (!identity.name || !identity.phoneNumber)) {
-        throw new AppError(
-          'VALIDATION_FAILED',
-          'Complete your verified name and phone number in Spurs Accounts before requesting bank transfer instructions.',
-          422,
-        );
-      }
-      account = await provider.createCheckoutAccount({
-        ...accountDetails,
-        bvn: identity.bvn ?? undefined,
-        customerName: identity.name ?? undefined,
-        phoneNumber: identity.phoneNumber ?? undefined,
-      });
-    } else {
-      account = await provider.createCheckoutAccount(accountDetails);
-    }
+    });
   } catch (error) {
     const unknown =
       error instanceof ProviderError && ['TIMEOUT', 'UNAVAILABLE', 'UNKNOWN'].includes(error.kind);

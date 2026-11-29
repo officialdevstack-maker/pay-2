@@ -106,6 +106,7 @@ export function createPaymentPointProvider(credentials: {
 
   return {
     driver: 'paymentpoint',
+    requiredIdentity: ['name', 'phone'],
     listBanks: async () => notEnabled(),
     resolveAccount: async () => notEnabled(),
     createFundingAccount: async () => notEnabled(),

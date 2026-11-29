@@ -1,11 +1,13 @@
 import 'server-only';
 import { getHandler, registerHandler } from '@/modules/payments/handlers';
 import { post, systemAccountId } from '@/modules/ledger';
+import { handleWalletFunding } from '@/modules/funding/handler';
 import { handleCheckoutFunding } from './transfer-handler';
 
 const previous = getHandler('funding.received');
 
 registerHandler('funding.received', async (event, tx) => {
+  if (await handleWalletFunding(event, tx)) return;
   if ((await handleCheckoutFunding(event, tx)) === 'matched') return;
   if (previous) return previous(event, tx);
 

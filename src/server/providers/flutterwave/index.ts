@@ -78,6 +78,7 @@ export function createFlutterwaveProvider(credentials: { secretKey: string; webh
 
   return {
     driver: 'flutterwave',
+    requiredIdentity: ['bvn', 'name'],
 
     listBanks: async () => notEnabled(),
     resolveAccount: async () => notEnabled(),

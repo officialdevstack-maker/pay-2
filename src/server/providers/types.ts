@@ -1,6 +1,8 @@
 import 'server-only';
 import type { Kobo } from '@/lib/money';
 
+export type IdentityField = 'bvn' | 'name' | 'phone';
+
 export interface Bank {
   code: string;
   name: string;
@@ -61,6 +63,8 @@ export type ProviderEventType = ProviderEvent['type'];
 
 export interface PaymentProvider {
   readonly driver: string;
+  /** Verified Accounts details this provider needs before it can issue a payment account. */
+  readonly requiredIdentity: readonly IdentityField[];
   listBanks(): Promise<Bank[]>;
   resolveAccount(input: { bankCode: string; accountNumber: string }): Promise<ResolvedAccount>;
   createFundingAccount(input: { userRef: string; name: string; email: string }): Promise<FundingAccount>;

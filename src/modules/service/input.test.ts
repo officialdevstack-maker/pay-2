@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseActivityQuery, parseBody, parseIdempotencyKey, transferBody } from './input';
+import { fundingBody, parseActivityQuery, parseBody, parseIdempotencyKey, transferBody } from './input';
 
 const valid = { fromSub: 'u-1', toSub: 'u-2', amountKobo: '125050', note: null, pin: '1234' };
 
@@ -16,6 +16,15 @@ describe('service input', () => {
     for (const amountKobo of ['0', '-5', '1.5', '007', '', '1'.repeat(16)]) {
       expect(() => parseBody(transferBody, { ...valid, amountKobo })).toThrow();
     }
+  });
+
+  it('requires an amount for amount-bound funding accounts', () => {
+    expect(parseBody(fundingBody, { sub: 'wallet-user', amountKobo: '12500' })).toEqual({
+      sub: 'wallet-user',
+      amountKobo: '12500',
+    });
+    expect(() => parseBody(fundingBody, { sub: 'wallet-user' })).toThrow();
+    expect(() => parseBody(fundingBody, { sub: 'wallet-user', amountKobo: '0' })).toThrow();
   });
 
   it('requires a well-formed idempotency key', () => {

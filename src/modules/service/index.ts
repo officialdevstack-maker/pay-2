@@ -1,6 +1,10 @@
 export { serviceRoute } from './route';
 export { authenticateMerchant, authenticateService } from './auth';
 export {
+  getFundingStatus,
+  startFunding,
+} from '@/modules/funding';
+export {
   getWalletBalance,
   listActivity,
   openWallet,
@@ -11,6 +15,7 @@ export {
 export {
   parseActivityQuery,
   parseBody,
+  fundingBody,
   parseIdempotencyKey,
   parseSub,
   pinBody,

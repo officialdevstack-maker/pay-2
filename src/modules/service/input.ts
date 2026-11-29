@@ -9,6 +9,10 @@ const KEY = /^[A-Za-z0-9_-]{16,128}$/;
 // strictObject: unknown keys are rejected, so a caller can never smuggle in `product`.
 export const subBody = z.strictObject({ sub });
 export const pinBody = z.strictObject({ sub, pin });
+export const fundingBody = z.strictObject({
+  sub,
+  amountKobo: z.string().regex(/^[1-9]\d{0,14}$/, 'Amount must be whole kobo above zero.'),
+});
 export const transferBody = z.strictObject({
   fromSub: sub,
   toSub: sub,
