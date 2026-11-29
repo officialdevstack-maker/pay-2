@@ -31,6 +31,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         }}
       />
 
+      <BottomNav />
+
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pt-[env(safe-area-inset-top)] md:max-w-[560px] md:pt-8 lg:max-w-[904px]">
         <header className="flex h-14 items-center px-5 md:hidden">
           <span className="text-lg font-bold tracking-tight">Spurs Pay</span>
@@ -48,8 +50,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
-
-      <BottomNav />
     </ShellFrame>
   );
 }

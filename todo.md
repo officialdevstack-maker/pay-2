@@ -17,7 +17,7 @@ Tick items as they land. Do not start a phase until the previous phase's "Done w
 - [x] Every transaction balances: sum of debits equals sum of credits. (App validation + deferred DB constraint triggers.)
 - [x] Every money-changing write needs an **idempotency key**. Replays return the original result.
 - [x] Balances change only inside the ledger module, inside a DB transaction.
-- [ ] Pay must not create or display a customer balance. Spurs Wallet is the sole owner of Wallet balances; cross-service debits require the approved Wallet authorization contract.
+- [ ] Pay must not create its own customer balance. A displayed Wallet balance must come from the authoritative Wallet service; cross-service debits require the approved Wallet authorization contract.
 
 ### Provider secrecy (users must never learn who the provider is)
 - [x] Provider code lives only in `src/server/providers/<driver>/` and is imported only through the `PaymentProvider` interface.

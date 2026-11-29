@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
 import { AmountDisplay } from '@/components/ui/amount-display';
@@ -10,10 +11,11 @@ import { formatActivityTime } from '@/lib/datetime';
 import type { ActivityItem } from '@/modules/activity';
 
 export function RecentActivity({ items }: { items: ActivityItem[] }) {
+  const headingId = useId();
   return (
-    <section aria-labelledby="activity-heading">
+    <section aria-labelledby={headingId}>
       <div className="mb-3 flex items-center justify-between">
-        <h2 id="activity-heading" className="type-heading">
+        <h2 id={headingId} className="type-heading">
           Recent payments
         </h2>
         <Link href="/activity" className="type-body-sm inline-flex h-11 items-center px-2 font-medium text-primary">

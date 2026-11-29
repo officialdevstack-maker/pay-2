@@ -37,7 +37,7 @@ export function PaymentMethodsCard({ methods, canAdd }: { methods: PaymentMethod
           }
           trailing={
             method.needsAttention ? (
-              <CircleAlert aria-label="Needs attention" size={20} strokeWidth={1.75} className="text-danger" />
+              <CircleAlert aria-hidden="true" size={20} strokeWidth={1.75} className="text-danger" />
             ) : undefined
           }
         />

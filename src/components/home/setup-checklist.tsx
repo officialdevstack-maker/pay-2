@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { ChevronRight, Circle } from 'lucide-react';
 import { ListGroup } from '@/components/ui/list-group';
 import { ListRow } from '@/components/ui/list-row';
@@ -8,10 +9,11 @@ export interface SetupItem {
 }
 
 export function SetupChecklist({ items }: { items: SetupItem[] }) {
+  const headingId = useId();
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="setup-heading">
-      <h2 id="setup-heading" className="type-heading mb-3">
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="type-heading mb-3">
         Finish setting up
       </h2>
       <ListGroup>

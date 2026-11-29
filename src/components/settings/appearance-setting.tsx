@@ -31,7 +31,7 @@ export function AppearanceSetting({ initial }: { initial: ThemeChoice }) {
           <label
             key={option.value}
             className={cn(
-              'type-body-sm inline-flex h-9 cursor-pointer items-center rounded-lg border px-3 font-medium transition duration-press',
+              'type-body-sm inline-flex h-11 cursor-pointer items-center rounded-lg border px-3 font-medium transition duration-press',
               'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
               choice === option.value ? 'border-border bg-surface' : 'border-transparent text-muted',
             )}
