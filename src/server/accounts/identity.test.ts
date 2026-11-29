@@ -9,10 +9,19 @@ describe('verified Accounts identity lookup', () => {
 
   it('fetches BVN and verified contact details from the Accounts internal endpoint', async () => {
     vi.stubEnv('ACCOUNTS_ISSUER', 'https://accounts.test/api/oidc');
-    vi.stubEnv('ACCOUNTS_INTERNAL_SECRET', 'test-internal-secret');
-    const fetchMock = vi.fn().mockResolvedValue(
-      Response.json({ bvn: '12345678901', name: 'Test User', phoneNumber: '+2348012345678' }),
-    );
+    vi.stubEnv('ADMIN_CONFIG_URL', 'https://admin.test/api/config');
+    vi.stubEnv('ADMIN_BOOTSTRAP_SECRET', 'b'.repeat(32));
+    const fetchMock = vi.fn((input: URL | RequestInfo) => {
+      if (String(input).startsWith('https://admin.test/')) {
+        return Promise.resolve(Response.json({
+          app: 'pay',
+          config: { PAY_ACCOUNTS_INTERNAL_SECRET: 'test-internal-secret' },
+        }));
+      }
+      return Promise.resolve(
+        Response.json({ bvn: '12345678901', name: 'Test User', phoneNumber: '+2348012345678' }),
+      );
+    });
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();
 
@@ -23,8 +32,12 @@ describe('verified Accounts identity lookup', () => {
       phoneNumber: '+2348012345678',
     });
 
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, options] = fetchMock.mock.calls[0] as [URL, RequestInit];
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const accountsCall = fetchMock.mock.calls.find(([input]) =>
+      String(input).startsWith('https://accounts.test/'),
+    );
+    expect(accountsCall).toBeDefined();
+    const [url, options] = accountsCall as [URL, RequestInit];
     expect(String(url)).toBe('https://accounts.test/api/internal/users/42/bvn');
     expect(options.headers).toEqual({
       accept: 'application/json',
@@ -34,7 +47,6 @@ describe('verified Accounts identity lookup', () => {
 
   it('does not request Accounts identity details for a non-numeric subject', async () => {
     vi.stubEnv('ACCOUNTS_ISSUER', 'https://accounts.test/api/oidc');
-    vi.stubEnv('ACCOUNTS_INTERNAL_SECRET', 'test-internal-secret');
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     vi.resetModules();

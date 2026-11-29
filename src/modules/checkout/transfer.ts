@@ -67,7 +67,12 @@ export async function startBankTransfer(
   let account;
   try {
     const provider = await getProvider();
-    const accountDetails = { reference: session.reference, amount: session.amount, name: `Spurs Pay ${merchant.name}`.slice(0, 40), expiresAt: session.expiresAt };
+    const accountDetails = {
+      reference: session.reference,
+      amount: session.amount,
+      name: `Spurs Pay ${merchant.name}`.slice(0, 40),
+      expiresAt: session.expiresAt,
+    };
     if (provider.driver === 'flutterwave' || provider.driver === 'paymentpoint') {
       const [payUser] = await db
         .select({ accountsSub: payUsers.accountsSub })

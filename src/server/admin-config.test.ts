@@ -121,4 +121,23 @@ describe('admin payment config', () => {
     expect(provider.driver).toBe('flutterwave');
     expect(provider.verifyWebhook('', new Headers({ 'verif-hash': config.PAY_FLUTTERWAVE_WEBHOOK_SECRET }))).toBe(true);
   });
+
+  it('creates PaymentPoint from its Admin-managed credentials', async () => {
+    const paymentpointConfig = {
+      PAY_PROVIDER: 'paymentpoint',
+      PAY_PAYMENTPOINT_API_KEY: 'test-paymentpoint-key',
+      PAY_PAYMENTPOINT_API_SECRET: 'test-paymentpoint-secret',
+      PAY_PAYMENTPOINT_BUSINESS_ID: 'test-business-id',
+      PAY_PAYMENTPOINT_WEBHOOK_SECRET: 'test-paymentpoint-webhook-secret',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ app: 'pay', config: paymentpointConfig }), { status: 200 }),
+      ),
+    );
+    const { getProvider } = await import('./providers');
+
+    await expect(getProvider()).resolves.toMatchObject({ driver: 'paymentpoint' });
+  });
 });

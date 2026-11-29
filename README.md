@@ -72,5 +72,6 @@ PaymentPoint uses its API key, API secret, and business ID configured in Admin 2
 its webhook signing secret is optional and defaults to the API secret. Flutterwave
 checkout accounts require a verified BVN. Pay fetches that BVN, along with the
 verified name and phone needed by PaymentPoint, from Spurs Accounts when creating
-the account. Configure `ACCOUNTS_INTERNAL_SECRET` in Pay with the Accounts
-backend's `INTERNAL_API_SECRET`; identity details are not stored or logged by Pay.
+the account. Admin 2 supplies its existing Accounts internal secret to Pay through
+the server-only runtime config endpoint; no additional Pay environment variable is
+needed. Identity details are not stored or logged by Pay.

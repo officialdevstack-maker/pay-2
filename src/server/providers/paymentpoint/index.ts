@@ -11,7 +11,7 @@ const BASE = 'https://api.paymentpoint.co/api/v1';
 const accountSchema = z.object({
   accountNumber: z.string().regex(/^\d{8,20}$/),
   bankName: z.string().min(1),
-  accountName: z.string().optional(),
+  accountName: z.string().nullable().optional(),
   Reserved_Account_Id: z.union([z.string(), z.number()]).optional(),
 });
 
@@ -31,7 +31,7 @@ function accountsFrom(value: unknown): unknown[] {
 }
 
 function safeNumber(value: unknown): string | null {
-  if (typeof value === 'string') return value;
+  if (typeof value === 'string') return value.trim() || null;
   if (typeof value === 'number' && Number.isSafeInteger(value)) return String(value);
   return null;
 }
@@ -69,7 +69,7 @@ export function createPaymentPointProvider(credentials: {
       }),
       signal: AbortSignal.timeout(15_000),
     }).catch((error: unknown) => {
-      if (error instanceof DOMException && error.name === 'TimeoutError') {
+      if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
         throw new ProviderError('TIMEOUT', 'upstream timed out');
       }
       throw new ProviderError('UNAVAILABLE', 'upstream request failed');

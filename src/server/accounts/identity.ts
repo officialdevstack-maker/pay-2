@@ -2,6 +2,7 @@ import 'server-only';
 import { env } from '@/env';
 import { AppError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
+import { getAdminPayConfig } from '@/server/admin-config';
 
 export interface VerifiedAccountDetails {
   bvn: string | null;
@@ -13,7 +14,10 @@ const unavailable = () =>
   new AppError('SERVICE_UNAVAILABLE', 'We could not verify your account. Try again shortly.', 503);
 
 export async function getVerifiedAccountDetails(accountsSub: string): Promise<VerifiedAccountDetails> {
-  if (!env.ACCOUNTS_INTERNAL_SECRET || !/^\d+$/.test(accountsSub)) throw unavailable();
+  if (!/^\d+$/.test(accountsSub)) throw unavailable();
+  const config = await getAdminPayConfig();
+  const internalSecret = config.PAY_ACCOUNTS_INTERNAL_SECRET?.trim();
+  if (!internalSecret) throw unavailable();
 
   let response: Response;
   try {
@@ -24,7 +28,7 @@ export async function getVerifiedAccountDetails(accountsSub: string): Promise<Ve
     response = await fetch(url, {
       headers: {
         accept: 'application/json',
-        'x-internal-secret': env.ACCOUNTS_INTERNAL_SECRET,
+        'x-internal-secret': internalSecret,
       },
       cache: 'no-store',
       signal: AbortSignal.timeout(5_000),
