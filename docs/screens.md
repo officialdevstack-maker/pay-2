@@ -199,7 +199,9 @@ NFC tap-to-pay is a later native-app phase and is not represented as a working w
 ### Send `/send` and `/send/[id]`
 
 - Pay creates a transfer intent with an exact recipient tag, amount and optional note, then redirects to the review screen.
+- The Send form shows `Available in Wallet` when balance display is enabled and warns while typing if the amount exceeds it.
 - The review screen shows server-owned recipient and amount details. Pay never collects or stores a Wallet PIN.
+- If the live balance is insufficient on review, Pay hides `Continue to Spurs Wallet` and shows an insufficient-funds warning with optional Add money link.
 - Continue to Spurs Wallet opens the configured Wallet approval page with `intent=<id>`.
 - Wallet reads the intent summary from Pay and performs the PIN-protected approval. Pay confirms the final status on `/send/[id]`.
 - An intent is idempotent and may end only open, completed or cancelled. Expiration is a derived status.
@@ -221,8 +223,8 @@ NFC tap-to-pay is a later native-app phase and is not represented as a working w
 
 - The route appears only while the `scan` feature flag is enabled.
 - Camera scanning uses `BarcodeDetector` when available. Browsers without it show the paste-link fallback.
-- The server accepts only an HTTPS or matching local-origin checkout URL for `/checkout/{uuid}`. Query parameters, fragments and credentials do not affect resolution.
-- A resolved code opens `/checkout/[id]`; it never starts or approves a payment.
+- The server accepts only an HTTPS or matching local-origin URL for `/checkout/{uuid}` or `/q/{22-character-token}`. Query parameters, fragments and credentials do not affect resolution.
+- A resolved checkout opens `/checkout/[id]`; a person code opens `/q/[token]`. Neither starts or approves a payment.
 - The checkout page owns the verified merchant, amount, expiry and confirmation state.
 - A static or printed QR pointing at one checkout session binds to the first customer who opens it. Merchants need a fresh session per sale.
 

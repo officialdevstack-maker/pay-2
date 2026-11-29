@@ -106,7 +106,7 @@ Show `error.message` from the API. The UI never rewrites it and never shows a co
 
 | Code | Server message | Added by the UI |
 | --- | --- | --- |
-| `INSUFFICIENT_FUNDS` | Insufficient balance. | Offer another eligible method; offer Add money only when Wallet confirms funding is available |
+| `INSUFFICIENT_FUNDS` | Insufficient balance. | Offer another eligible method; offer Add money only when Wallet confirms funding is available. From Send intent creation, map `details.fields` to the amount field. |
 | Checkout session expired | Contract code/message to define | Explain that checkout expired and provide a safe return to the requesting Spurs product |
 | Payment method unavailable | Contract code/message to define | Offer another eligible method |
 | Card authentication/decline | Provider-neutral mapped message | Offer a safe retry or another method |

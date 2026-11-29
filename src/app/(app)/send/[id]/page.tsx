@@ -8,10 +8,13 @@ import { Card } from '@/components/ui/card';
 import { ListGroup } from '@/components/ui/list-group';
 import { ListRow } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
+import { InsufficientFundsBanner } from '@/components/wallet/insufficient-funds-banner';
+import { env } from '@/env';
 import { cn } from '@/lib/cn';
 import { formatReceiptDate } from '@/lib/datetime';
 import { requireUser } from '@/modules/identity';
 import { approvalUrl, getIntentForSender } from '@/modules/send';
+import { checkWalletFunds } from '@/modules/wallet-client';
 import { getPayPolicyConfig } from '@/server/admin-config';
 
 export const metadata = { title: 'Review transfer' };
@@ -32,6 +35,9 @@ export default async function SendIntentPage({ params }: { params: Promise<{ id:
   if (!found) notFound();
   const { row, recipient, status } = found;
   const panel = status === 'open' ? null : PANEL[status];
+  const short =
+    status === 'open' &&
+    (await checkWalletFunds({ userId: user.id, amount: row.amount })).status === 'insufficient';
 
   return (
     <div className="space-y-6 pt-2">
@@ -57,9 +63,13 @@ export default async function SendIntentPage({ params }: { params: Promise<{ id:
       ) : null}
       {status === 'open' ? (
         <div className="space-y-2">
-          <a href={approvalUrl(row.id)} className={buttonClasses('primary', 'lg', 'w-full')}>
-            Continue to Spurs Wallet
-          </a>
+          {short ? (
+            <InsufficientFundsBanner walletUrl={env.WALLET_APP_URL || undefined} />
+          ) : (
+            <a href={approvalUrl(row.id)} className={buttonClasses('primary', 'lg', 'w-full')}>
+              Continue to Spurs Wallet
+            </a>
+          )}
           <CancelIntentButton id={row.id} />
         </div>
       ) : (

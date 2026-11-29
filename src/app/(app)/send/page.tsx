@@ -7,9 +7,9 @@ import { getWalletBalance } from '@/modules/wallet-client';
 
 export const metadata = { title: 'Send' };
 
-export default async function SendPage({ searchParams }: { searchParams: Promise<{ recipient?: string }> }) {
+export default async function SendPage({ searchParams }: { searchParams: Promise<{ recipient?: string; to?: string }> }) {
   const user = await requireUser();
-  const { recipient = '' } = await searchParams;
+  const { recipient = '', to = '' } = await searchParams;
   const { features } = await getPayPolicyConfig();
   if (!features.send) notFound();
   const wallet = await getWalletBalance({ userId: user.id, enabled: features.walletBalance });
@@ -18,7 +18,7 @@ export default async function SendPage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-6 pt-2">
       <PageHeader title="Send" description="Send money from your Spurs Wallet to a Spurs tag." back={{ href: '/', label: 'Home' }} />
-      <SendForm balanceKobo={balanceKobo} initialRecipient={recipient.replace(/^@/, '')} />
+      <SendForm balanceKobo={balanceKobo} initialRecipient={(to || recipient).replace(/^@/, '')} />
     </div>
   );
 }

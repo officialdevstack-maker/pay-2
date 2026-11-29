@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { AmountDisplay } from '@/components/ui/amount-display';
+import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatNaira, parseNairaToKobo } from '@/lib/money';
@@ -60,6 +62,9 @@ export function SendForm({ balanceKobo, initialRecipient = '' }: { balanceKobo?:
   }
 
   const ready = values.recipient.trim().length > 0 && values.amount.trim().length > 0;
+  const available = balanceKobo === undefined ? null : BigInt(balanceKobo);
+  const typed = parseNairaToKobo(values.amount);
+  const over = available !== null && typed !== null && typed > available;
 
   return (
     <div className="space-y-5">
@@ -82,6 +87,13 @@ export function SendForm({ balanceKobo, initialRecipient = '' }: { balanceKobo?:
         autoComplete="off"
         error={errors.amount}
       />
+      {available !== null ? (
+        <div className="flex items-center justify-between gap-3">
+          <span className="type-body-sm text-muted">Available in Wallet</span>
+          <AmountDisplay kobo={available} size="md" />
+        </div>
+      ) : null}
+      {over ? <Banner tone="warning">This is more than your available balance.</Banner> : null}
       <Input
         label="Note (optional)"
         value={values.note}

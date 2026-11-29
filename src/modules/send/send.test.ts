@@ -86,6 +86,46 @@ integration('send via transfer intents', () => {
     await expect(start(noWallet, a)).rejects.toMatchObject({ code: 'WALLET_UNAVAILABLE' });
   });
 
+  it('refuses an amount above the balance and creates no intent', async () => {
+    const a = await person();
+    const b = await person();
+    await fund(a.id, 'wallet', 1_000n);
+
+    await expect(start(a, b, 1_001n)).rejects.toMatchObject({
+      code: 'INSUFFICIENT_FUNDS',
+      details: { fields: ['amount'] },
+    });
+    expect(await db.select().from(transferIntents).where(eq(transferIntents.senderId, a.id))).toHaveLength(0);
+  });
+
+  it('allows an amount equal to the balance', async () => {
+    const a = await person();
+    const b = await person();
+    await fund(a.id, 'wallet', 1_000n);
+
+    const result = await start(a, b, 1_000n);
+    expect(result.replayed).toBe(false);
+  });
+
+  it('replays an existing intent even after the balance has dropped', async () => {
+    const a = await person();
+    const b = await person();
+    const sender = await fund(a.id, 'wallet', 1_000n);
+    const key = randomUUID();
+    await start(a, b, 800n, key);
+
+    await post({
+      type: 'transfer',
+      idempotency: { scope: a.id, key: randomUUID() },
+      entries: [
+        { accountId: sender.ledgerAccountId, direction: 'debit', amount: 900n },
+        { accountId: await systemAccountId('suspense'), direction: 'credit', amount: 900n },
+      ],
+    });
+    const replay = await start(a, b, 800n, key);
+    expect(replay.replayed).toBe(true);
+  });
+
   it('moves Wallet funds once and replays a completed intent', async () => {
     const a = await person();
     const b = await person();

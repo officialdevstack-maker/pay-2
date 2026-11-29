@@ -5,6 +5,14 @@ const id = '3f2b8c1e-9d4a-4e6b-8a7c-1b2d3e4f5a6b';
 const base = 'http://localhost:3000';
 
 describe('resolveScan', () => {
+  it('accepts a person code and keeps only the token', () => {
+    const token = 'AbCdEfGhIjKlMnOpQrStUv';
+    expect(resolveScan(`${base}/q/${token}`)).toEqual({ kind: 'person', token });
+    expect(resolveScan(` ${base}/q/${token}/?amount=5000#x `)).toEqual({ kind: 'person', token });
+    for (const bad of [`${base}/q/short`, `${base}/q/${token}x`, `${base}/q/${token}/extra`, `https://evil.com/q/${token}`]) {
+      expect(resolveScan(bad)).toEqual({ kind: 'invalid' });
+    }
+  });
   it('accepts a checkout link and keeps only the session id', () => {
     expect(resolveScan(`${base}/checkout/${id}`)).toEqual({ kind: 'checkout', id });
     expect(resolveScan(`  ${base}/checkout/${id}/?redirect=https://evil.com#x `)).toEqual({

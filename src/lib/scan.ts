@@ -2,7 +2,10 @@ import { env } from '@/env';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type ScanTarget = { kind: 'checkout'; id: string } | { kind: 'invalid' };
+export type ScanTarget =
+  | { kind: 'checkout'; id: string }
+  | { kind: 'person'; token: string }
+  | { kind: 'invalid' };
 
 export function resolveScan(raw: string): ScanTarget {
   const value = raw.trim();
@@ -19,7 +22,11 @@ export function resolveScan(raw: string): ScanTarget {
     return { kind: 'invalid' };
   }
 
-  const id = /^\/checkout\/([^/]+)\/?$/.exec(url.pathname)?.[1];
-  if (!id || !UUID.test(id)) return { kind: 'invalid' };
-  return { kind: 'checkout', id: id.toLowerCase() };
+  const checkout = /^\/checkout\/([^/]+)\/?$/.exec(url.pathname)?.[1];
+  if (checkout) {
+    return UUID.test(checkout) ? { kind: 'checkout', id: checkout.toLowerCase() } : { kind: 'invalid' };
+  }
+
+  const token = /^\/q\/([A-Za-z0-9_-]{22})\/?$/.exec(url.pathname)?.[1];
+  return token ? { kind: 'person', token } : { kind: 'invalid' };
 }

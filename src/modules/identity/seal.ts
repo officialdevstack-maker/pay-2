@@ -26,6 +26,13 @@ export function decrypt<T>(value: string): T {
   if (iv.length !== 12 || tag.length !== 16 || ciphertext.length === 0) {
     throw new Error('Sealed value is malformed.');
   }
+  if (
+    iv.toString('base64url') !== encodedIv ||
+    tag.toString('base64url') !== encodedTag ||
+    ciphertext.toString('base64url') !== encodedCiphertext
+  ) {
+    throw new Error('Sealed value is malformed or tampered.');
+  }
 
   try {
     const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), iv);

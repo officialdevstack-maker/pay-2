@@ -8,7 +8,6 @@ export function proxy(request: NextRequest) {
     path.startsWith('/auth/') ||
     path === '/signed-out' ||
     path === '/offline' ||
-    path.startsWith('/q/') ||
     path === '/manifest.webmanifest' ||
     path === '/sw.js' ||
     path.startsWith('/icons/') ||

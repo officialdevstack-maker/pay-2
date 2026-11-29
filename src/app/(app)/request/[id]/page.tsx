@@ -8,10 +8,13 @@ import { Card } from '@/components/ui/card';
 import { ListGroup } from '@/components/ui/list-group';
 import { ListRow } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
+import { InsufficientFundsBanner } from '@/components/wallet/insufficient-funds-banner';
+import { env } from '@/env';
 import { cn } from '@/lib/cn';
 import { formatReceiptDate } from '@/lib/datetime';
 import { requireUser } from '@/modules/identity';
 import { approvalUrl, getRequestFor } from '@/modules/requests';
+import { checkWalletFunds } from '@/modules/wallet-client';
 import { getPayPolicyConfig } from '@/server/admin-config';
 
 const PANEL = {
@@ -31,7 +34,11 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const { row, status, side, requester, payer } = found;
   const panel = status === 'requested' ? null : PANEL[status];
   const payerView = side === 'payer';
-  const walletHref = payerView && status === 'requested' ? approvalUrl(row.id) : null;
+  const short =
+    payerView &&
+    status === 'requested' &&
+    (await checkWalletFunds({ userId: user.id, amount: row.amount })).status === 'insufficient';
+  const walletHref = payerView && status === 'requested' && !short ? approvalUrl(row.id) : null;
   return (
     <div className="space-y-6 pt-2">
       <PageHeader title={payerView ? 'Review request' : 'Request'} back={{ href: '/request', label: 'Request' }} />
@@ -56,6 +63,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
         <div className="space-y-2">
           {payerView ? (
             <>
+              {short ? <InsufficientFundsBanner walletUrl={env.WALLET_APP_URL || undefined} /> : null}
               {walletHref ? <a href={walletHref} className={buttonClasses('primary', 'lg', 'w-full')}>Continue to Spurs Wallet</a> : null}
               <CloseRequestButton id={row.id} action="decline">Decline request</CloseRequestButton>
             </>

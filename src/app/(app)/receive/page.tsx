@@ -1,34 +1,62 @@
-import QRCode from 'qrcode';
 import { notFound } from 'next/navigation';
+import { RotateCodeButton } from '@/components/receive/rotate-code-button';
+import { Banner } from '@/components/ui/banner';
 import { Card } from '@/components/ui/card';
+import { CopyButton, ShareButton } from '@/components/ui/copy-button';
+import { ListGroup } from '@/components/ui/list-group';
+import { ListRow } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
-import { env } from '@/env';
+import { qrSvg } from '@/lib/qr';
 import { requireUser } from '@/modules/identity';
-import { db } from '@/server/db/client';
-import { payUsers } from '@/server/db/schema';
-import { eq } from 'drizzle-orm';
+import { getReceiveCode } from '@/modules/receive';
+import { getPayPolicyConfig } from '@/server/admin-config';
 
 export default async function ReceivePage() {
   const user = await requireUser();
-  const [payUser] = await db
-    .select({ tag: payUsers.tag })
-    .from(payUsers)
-    .where(eq(payUsers.id, user.id))
-    .limit(1);
-  if (!payUser?.tag) notFound();
-
-  const url = new URL(`/q/${encodeURIComponent(payUser.tag)}`, env.APP_URL).toString();
-  const dataUrl = await QRCode.toDataURL(url, { width: 320, margin: 2 });
+  const { features } = await getPayPolicyConfig();
+  if (!features.scan) notFound();
+  const code = await getReceiveCode(user.id);
 
   return (
     <div className="space-y-6 pt-2">
-      <PageHeader title="Receive" description="Let someone scan this to send you money." back={{ href: '/', label: 'Home' }} />
-      <Card className="flex flex-col items-center gap-4 p-6">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={dataUrl} alt={`QR code for @${payUser.tag}`} width={320} height={320} />
-        <p className="type-heading">@{payUser.tag}</p>
-        <p className="type-body-sm break-all text-center text-muted">{url}</p>
-      </Card>
+      <PageHeader
+        title="Your code"
+        description="Let someone scan this to send you money."
+        back={{ href: '/scan', label: 'Scan QR' }}
+      />
+      {code ? (
+        <>
+          <Card className="space-y-4 p-6">
+            <div
+              role="img"
+              aria-label={`QR code for @${code.tag}`}
+              className="mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-control bg-white [&>svg]:size-full"
+              dangerouslySetInnerHTML={{ __html: await qrSvg(code.url) }}
+            />
+            <div className="text-center">
+              <p className="type-body-strong">{code.name}</p>
+              <p className="type-body-sm text-muted">@{code.tag}</p>
+            </div>
+          </Card>
+          <ListGroup>
+            <ListRow
+              title="Link"
+              subtitle={code.url}
+              trailing={<CopyButton value={code.url} label="Copy link" />}
+            />
+          </ListGroup>
+          <ShareButton title="Pay me on Spurs Pay" text={code.url}>
+            Share link
+          </ShareButton>
+          <p className="type-body-sm text-muted">
+            Scanning shows your name and tag. It never moves money. The sender still reviews the amount and
+            approves it in Spurs Wallet.
+          </p>
+          <RotateCodeButton />
+        </>
+      ) : (
+        <Banner tone="info">Set a Spurs tag to get a code that people can scan.</Banner>
+      )}
     </div>
   );
 }

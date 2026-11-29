@@ -220,7 +220,7 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [x] Capability flags for Wallet balance, Send, Request, Scan QR, and Rewards default off
 - [x] Home hub sections and quick actions remain hidden until their flags are enabled
 - [x] Navigation keeps Payment methods reachable from Settings instead of a separate tab
-- [ ] Wallet balance read contract, then enable `walletBalance`
+- [x] Wallet balance read contract, then enable `walletBalance`
 - [ ] Send, Request, Scan QR, and Rewards: ship each route and service contract before enabling its flag
 - [ ] Add money: link to the Wallet app only when `WALLET_APP_URL` is configured and the Wallet funding flow is ready
 

@@ -275,7 +275,7 @@ Recipient identifiers and request lifecycle
 
 5
 QR format
-Resolved: merchant checkout QR is `/checkout/{session-id}` for this batch. Person receive QR remains out of scope.
+Resolved: merchant checkout QR is `/checkout/{session-id}` for this batch. Person receive QR is `/q/{token}`, uses a random 128-bit base64url token, and is rotatable. It carries no amount and resolves only to name and tag.
 
 6
 Rewards source

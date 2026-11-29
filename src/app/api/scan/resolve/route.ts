@@ -23,5 +23,6 @@ export const POST = route(async (request) => {
   const target = resolveScan(parsed.data.value);
   if (target.kind === 'invalid') throw new AppError('SCAN_INVALID', 'This code is not a Spurs payment.', 422);
 
-  return Response.json({ href: `/checkout/${target.id}` }, { headers: { 'cache-control': 'no-store' } });
+  const href = target.kind === 'checkout' ? `/checkout/${target.id}` : `/q/${target.token}`;
+  return Response.json({ href }, { headers: { 'cache-control': 'no-store' } });
 });

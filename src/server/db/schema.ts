@@ -596,4 +596,11 @@ export const paymentMethods = pgTable(
   },
   (t) => [
     uniqueIndex('payment_methods_user_token_uq').on(t.userId, t.token),
-    ind
+    index('payment_methods_user_idx').on(t.userId),
+    check('payment_methods_kind_chk', sql`${t.kind} in ('card')`),
+    check('payment_methods_brand_chk', sql`${t.brand} in ('visa', 'mastercard', 'verve')`),
+    check('payment_methods_last4_chk', sql`${t.last4} ~ '^[0-9]{4}$'`),
+    check('payment_methods_exp_chk', sql`${t.expMonth} between 1 and 12 and ${t.expYear} between 2000 and 2100`),
+    check('payment_methods_status_chk', sql`${t.status} in ('active', 'needs_attention')`),
+  ],
+);

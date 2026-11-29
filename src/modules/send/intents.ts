@@ -8,6 +8,7 @@ import { AppError } from '@/lib/errors';
 import { rateLimit } from '@/lib/rate-limit';
 import { checkTag } from '@/lib/tag';
 import { transferBetweenUsers } from '@/modules/transfers';
+import { checkWalletFunds } from '@/modules/wallet-client';
 import { findWallet } from '@/modules/wallet';
 import { db } from '@/server/db/client';
 import { payUsers, transferIntents } from '@/server/db/schema';
@@ -106,6 +107,11 @@ export async function createTransferIntent(sender: { id: string }, input: Create
   }
   if (!recipientWallet || recipientWallet.status !== 'active') {
     throw new AppError('RECIPIENT_UNAVAILABLE', 'This person cannot receive money right now.', 422);
+  }
+
+  const funds = await checkWalletFunds({ userId: sender.id, amount: input.amount });
+  if (funds.status === 'insufficient') {
+    throw new AppError('INSUFFICIENT_FUNDS', 'Insufficient balance.', 422, { fields: ['amount'] });
   }
 
   const [created] = await db
