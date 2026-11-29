@@ -1,0 +1,64 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+type Field = 'recipient' | 'amount' | 'note';
+const TAG_CODES = ['RECIPIENT_NOT_FOUND', 'SELF_REQUEST', 'PAYER_UNAVAILABLE'];
+
+export function RequestForm() {
+  const router = useRouter();
+  const [values, setValues] = useState({ recipient: '', amount: '', note: '' });
+  const [errors, setErrors] = useState<Partial<Record<Field | 'form', string>>>({});
+  const [busy, setBusy] = useState(false);
+  const key = useRef(crypto.randomUUID());
+
+  function change(field: Field, value: string) {
+    key.current = crypto.randomUUID();
+    setValues((current) => ({ ...current, [field]: value }));
+    setErrors({});
+  }
+
+  async function submit() {
+    setBusy(true);
+    setErrors({});
+    try {
+      const response = await fetch('/api/requests', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'idempotency-key': key.current },
+        body: JSON.stringify({ recipient: values.recipient, amount: values.amount, note: values.note || null }),
+      });
+      const body = (await response.json().catch(() => null)) as {
+        request?: { id: string };
+        error?: { code?: string; message?: string; details?: { fields?: string[] } };
+      } | null;
+      if (response.ok && body?.request) {
+        router.push(`/request/${body.request.id}`);
+        return;
+      }
+      const message = body?.error?.message ?? 'Something went wrong on our side. Try again.';
+      const code = body?.error?.code ?? '';
+      const field: Field | 'form' = TAG_CODES.includes(code)
+        ? 'recipient'
+        : ((body?.error?.details?.fields?.find((f): f is Field => ['recipient', 'amount', 'note'].includes(f)) ?? 'form') as Field | 'form');
+      setErrors({ [field]: message });
+    } catch {
+      setErrors({ form: 'You appear to be offline.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const ready = values.recipient.trim().length > 0 && values.amount.trim().length > 0;
+  return (
+    <div className="space-y-5">
+      <Input label="Spurs tag" prefix="@" hint="The person who should pay you." value={values.recipient.replace(/^@/, '')} onChange={(event) => change('recipient', event.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} error={errors.recipient} />
+      <Input label="Amount" prefix="₦" value={values.amount} onChange={(event) => change('amount', event.target.value)} inputMode="decimal" autoComplete="off" error={errors.amount} />
+      <Input label="Note (optional)" value={values.note} onChange={(event) => change('note', event.target.value)} maxLength={100} error={errors.note} />
+      {errors.form ? <p role="alert" className="type-body-sm text-danger">{errors.form}</p> : null}
+      <Button size="lg" className="w-full" loading={busy} disabled={!ready} onClick={() => void submit()}>Send request</Button>
+    </div>
+  );
+}

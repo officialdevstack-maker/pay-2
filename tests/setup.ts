@@ -8,3 +8,4 @@ process.env.ACCOUNTS_CLIENT_ID ??= 'id';
 process.env.ACCOUNTS_CLIENT_SECRET ??= 'secret';
 process.env.SERVICE_CLIENTS ??= 'test-wallet=wallet';
 process.env.WALLET_SEND_APPROVAL_URL ??= 'https://wallet.test/approve/send';
+process.env.WALLET_REQUEST_APPROVAL_URL ??= 'https://wallet.test/approve/request';

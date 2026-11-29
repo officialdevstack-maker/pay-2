@@ -24,6 +24,7 @@ const schema = z
     WALLET_APP_URL: z.union([z.url(), z.literal('')]).default(''),
     WALLET_CHECKOUT_APPROVAL_URL: z.union([z.url(), z.literal('')]).default(''),
     WALLET_SEND_APPROVAL_URL: z.union([z.url(), z.literal('')]).default(''),
+    WALLET_REQUEST_APPROVAL_URL: z.union([z.url(), z.literal('')]).default(''),
   })
   .superRefine((value, ctx) => {
     if (Boolean(value.NOTIFICATIONS_SERVICE_URL) !== Boolean(value.NOTIFICATIONS_SERVICE_API_KEY)) {

@@ -1,4 +1,4 @@
-import { HandCoins, ScanLine, Send, type LucideIcon } from 'lucide-react';
+import { HandCoins, QrCode, ScanLine, Send, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { FeatureFlags } from '@/config/features';
 
@@ -6,6 +6,7 @@ const ACTIONS: { flag: keyof FeatureFlags; label: string; href: string; icon: Lu
   { flag: 'send', label: 'Send', href: '/send', icon: Send },
   { flag: 'request', label: 'Request', href: '/request', icon: HandCoins },
   { flag: 'scan', label: 'Scan QR', href: '/scan', icon: ScanLine },
+  { flag: 'send', label: 'Receive', href: '/receive', icon: QrCode },
 ];
 
 export function QuickActions({ features }: { features: FeatureFlags }) {

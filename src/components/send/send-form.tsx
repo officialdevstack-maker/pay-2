@@ -4,13 +4,14 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatNaira, parseNairaToKobo } from '@/lib/money';
 
 type Field = 'recipient' | 'amount' | 'note';
 const RECIPIENT_CODES = ['RECIPIENT_NOT_FOUND', 'SELF_TRANSFER', 'RECIPIENT_UNAVAILABLE'];
 
-export function SendForm() {
+export function SendForm({ balanceKobo, initialRecipient = '' }: { balanceKobo?: string; initialRecipient?: string }) {
   const router = useRouter();
-  const [values, setValues] = useState({ recipient: '', amount: '', note: '' });
+  const [values, setValues] = useState({ recipient: initialRecipient, amount: '', note: '' });
   const [errors, setErrors] = useState<Partial<Record<Field | 'form', string>>>({});
   const [busy, setBusy] = useState(false);
   const key = useRef(crypto.randomUUID());
@@ -22,6 +23,11 @@ export function SendForm() {
   }
 
   async function submit() {
+    const amount = parseNairaToKobo(values.amount);
+    if (amount !== null && balanceKobo !== undefined && amount > BigInt(balanceKobo)) {
+      setErrors({ amount: `This is more than your available ${formatNaira(BigInt(balanceKobo), { hideZeroKobo: true })}.` });
+      return;
+    }
     setBusy(true);
     setErrors({});
     try {

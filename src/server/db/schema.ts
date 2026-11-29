@@ -41,6 +41,19 @@ export const payUsers = pgTable(
   ],
 );
 
+export const receiveCodes = pgTable(
+  'receive_codes',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => payUsers.id, { onDelete: 'cascade' }),
+    token: text('token').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    rotatedAt: timestamp('rotated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check('receive_codes_token_chk', sql`${t.token} ~ '^[A-Za-z0-9_-]{22}$'`)],
+);
+
 export const oidcAuthRequests = pgTable(
   'oidc_auth_requests',
   {
@@ -247,6 +260,36 @@ export const transferIntents = pgTable(
     check(
       'transfer_intents_completed_chk',
       sql`(${t.status} <> 'completed') or (${t.transferReference} is not null and ${t.completedAt} is not null)`,
+    ),
+  ],
+);
+
+export const paymentRequests = pgTable(
+  'payment_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    requesterId: uuid('requester_id').notNull().references(() => payUsers.id),
+    payerId: uuid('payer_id').notNull().references(() => payUsers.id),
+    amount: bigint('amount', { mode: 'bigint' }).notNull(),
+    note: text('note'),
+    idempotencyKey: text('idempotency_key').notNull(),
+    requestHash: text('request_hash').notNull(),
+    status: text('status').$type<'requested' | 'paid' | 'declined' | 'cancelled'>().notNull().default('requested'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    transferReference: text('transfer_reference'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('payment_requests_requester_key_uq').on(t.requesterId, t.idempotencyKey),
+    index('payment_requests_payer_idx').on(t.payerId, t.createdAt),
+    index('payment_requests_requester_idx').on(t.requesterId, t.createdAt),
+    check('payment_requests_amount_chk', sql`${t.amount} > 0`),
+    check('payment_requests_status_chk', sql`${t.status} in ('requested', 'paid', 'declined', 'cancelled')`),
+    check('payment_requests_not_self_chk', sql`${t.requesterId} <> ${t.payerId}`),
+    check(
+      'payment_requests_paid_chk',
+      sql`(${t.status} <> 'paid') or (${t.transferReference} is not null and ${t.resolvedAt} is not null)`,
     ),
   ],
 );
@@ -553,11 +596,4 @@ export const paymentMethods = pgTable(
   },
   (t) => [
     uniqueIndex('payment_methods_user_token_uq').on(t.userId, t.token),
-    index('payment_methods_user_idx').on(t.userId),
-    check('payment_methods_kind_chk', sql`${t.kind} in ('card')`),
-    check('payment_methods_brand_chk', sql`${t.brand} in ('visa', 'mastercard', 'verve')`),
-    check('payment_methods_last4_chk', sql`${t.last4} ~ '^[0-9]{4}$'`),
-    check('payment_methods_exp_chk', sql`${t.expMonth} between 1 and 12 and ${t.expYear} between 2000 and 2100`),
-    check('payment_methods_status_chk', sql`${t.status} in ('active', 'needs_attention')`),
-  ],
-);
+    ind
