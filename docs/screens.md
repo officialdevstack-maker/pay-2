@@ -196,6 +196,14 @@ Send, Request, Scan, and Add money start from clearly labeled Home actions. Thei
 
 NFC tap-to-pay is a later native-app phase and is not represented as a working web action.
 
+### Send `/send` and `/send/[id]`
+
+- Pay creates a transfer intent with an exact recipient tag, amount and optional note, then redirects to the review screen.
+- The review screen shows server-owned recipient and amount details. Pay never collects or stores a Wallet PIN.
+- Continue to Spurs Wallet opens the configured Wallet approval page with `intent=<id>`.
+- Wallet reads the intent summary from Pay and performs the PIN-protected approval. Pay confirms the final status on `/send/[id]`.
+- An intent is idempotent and may end only open, completed or cancelled. Expiration is a derived status.
+
 ## 6. Scan QR `/scan`
 
 ```

@@ -197,6 +197,8 @@ The checkout contract must define stable `AppError` codes before the UI is built
 | `CHECKOUT_UNAVAILABLE` | Explain that this checkout is no longer available and offer a safe return to the merchant. |
 | `CHECKOUT_CANCELLED` | Explain that the checkout was cancelled and offer a return to the merchant. |
 | `SCAN_INVALID` | Explain that the code is not a Spurs payment and keep the customer on `/scan` with a safe paste retry. |
+| `INTENT_NOT_FOUND` | Keep the customer in the Send flow and explain that the transfer could not be found. |
+| `INTENT_UNAVAILABLE` | Explain that the transfer is cancelled, expired or already sent. Do not start a duplicate transfer. |
 | Wallet unavailable or insufficient | Do not debit; offer another available payment method |
 | Card authentication/decline | Show a plain, provider-neutral explanation and allow a safe retry or another method |
 | Bank transfer awaiting confirmation | Show the transfer instructions and pending state; do not claim success |

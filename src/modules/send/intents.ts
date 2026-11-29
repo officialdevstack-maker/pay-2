@@ -171,8 +171,16 @@ export async function getIntentSummaryForWallet(input: { product: string; sub: s
   const user = await userIdForSub(input.sub);
   const found = await getIntentForSender(user.id, input.id);
   if (!found) throw intentNotFound();
-  const { approvalUrl: _omit, ...summary } = serializeIntent(found.row, found.recipient);
-  return summary;
+  const intent = serializeIntent(found.row, found.recipient);
+  return {
+    id: intent.id,
+    status: intent.status,
+    amountKobo: intent.amountKobo,
+    currency: intent.currency,
+    note: intent.note,
+    recipient: intent.recipient,
+    expiresAt: intent.expiresAt,
+  };
 }
 
 export async function approveTransferIntent(input: { product: string; sub: string; id: string; pin: string }) {
