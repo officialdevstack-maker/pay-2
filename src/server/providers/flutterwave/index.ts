@@ -85,15 +85,21 @@ export function createFlutterwaveProvider(credentials: { secretKey: string; webh
     initiateTransfer: async () => notEnabled(),
     getTransferStatus: async () => notEnabled(),
 
-    async createCheckoutAccount({ reference, amount, name }) {
+    async createCheckoutAccount({ reference, amount, name, bvn, customerName }) {
+      if (!bvn || !/^\d{11}$/.test(bvn) || !customerName?.trim()) {
+        throw new ProviderError('REJECTED', 'verified Accounts identity details are required');
+      }
       const host = new URL(env.APP_URL).hostname;
       const domain = host.includes('.') ? host : 'example.com';
+      const [firstname, ...remainingName] = customerName.trim().split(/\s+/);
+      const lastname = remainingName.join(' ') || firstname;
 
       const raw = await request('POST', '/virtual-account-numbers', {
         body: {
           email: `pay+${reference.toLowerCase()}@${domain}`,
-          firstname: 'Spurs',
-          lastname: 'Pay',
+          firstname,
+          lastname,
+          bvn,
           tx_ref: reference,
           amount: nairaNumber(amount),
           narration: `${name} checkout`,

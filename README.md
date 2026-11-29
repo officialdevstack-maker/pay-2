@@ -66,3 +66,11 @@ generated with `openssl rand -base64 32`). Provider API keys and webhook signing
 secrets should not be set in Pay's environment. `PAYMENTS_WEBHOOK_TOKEN` remains only
 for the legacy `/api/hooks/payments/[token]` route; Admin 2's generated webhook URL
 uses the database-managed provider webhook secret at `/api/webhooks/provider`.
+
+Pay supports Flutterwave and PaymentPoint for checkout bank-transfer accounts.
+PaymentPoint uses its API key, API secret, and business ID configured in Admin 2;
+its webhook signing secret is optional and defaults to the API secret. Flutterwave
+checkout accounts require a verified BVN. Pay fetches that BVN, along with the
+verified name and phone needed by PaymentPoint, from Spurs Accounts when creating
+the account. Configure `ACCOUNTS_INTERNAL_SECRET` in Pay with the Accounts
+backend's `INTERNAL_API_SECRET`; identity details are not stored or logged by Pay.

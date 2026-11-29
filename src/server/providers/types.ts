@@ -69,6 +69,9 @@ export interface PaymentProvider {
     amount: Kobo;
     name: string;
     expiresAt: Date;
+    bvn?: string;
+    customerName?: string;
+    phoneNumber?: string;
   }): Promise<FundingAccount>;
   initiateTransfer(input: TransferRequest): Promise<TransferResult>;
   getTransferStatus(reference: string): Promise<TransferResult>;

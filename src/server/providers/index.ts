@@ -28,6 +28,17 @@ export async function getProvider(): Promise<PaymentProvider> {
     const { createFlutterwaveProvider } = await import('./flutterwave');
     return createFlutterwaveProvider({ secretKey, webhookHash });
   }
+  if (provider === 'paymentpoint') {
+    const apiKey = config.PAY_PAYMENTPOINT_API_KEY ?? '';
+    const apiSecret = config.PAY_PAYMENTPOINT_API_SECRET ?? '';
+    const businessId = config.PAY_PAYMENTPOINT_BUSINESS_ID ?? '';
+    const webhookSecret = config.PAY_PAYMENTPOINT_WEBHOOK_SECRET || apiSecret;
+    if (!apiKey || !apiSecret || !businessId || !webhookSecret) {
+      throw new AppError('SERVICE_UNAVAILABLE', 'Payment provider credentials are not configured.', 503);
+    }
+    const { createPaymentPointProvider } = await import('./paymentpoint');
+    return createPaymentPointProvider({ apiKey, apiSecret, businessId, webhookSecret });
+  }
 
   throw new AppError('SERVICE_UNAVAILABLE', 'The configured payment provider is not supported.', 503);
 }

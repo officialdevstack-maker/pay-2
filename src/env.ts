@@ -14,6 +14,7 @@ const schema = z
     ACCOUNTS_ISSUER: z.url(),
     ACCOUNTS_CLIENT_ID: z.string().min(1),
     ACCOUNTS_CLIENT_SECRET: z.string().min(1),
+    ACCOUNTS_INTERNAL_SECRET: z.string().default(''),
     SERVICE_CLIENTS: z.string().default(''),
     ADMIN_CONFIG_URL: z.union([z.url(), z.literal('')]).default(''),
     ADMIN_BOOTSTRAP_SECRET: z.string().default(''),
