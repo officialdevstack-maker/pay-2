@@ -3,10 +3,13 @@ import { cookies } from 'next/headers';
 import './globals.css';
 import { Inter } from 'next/font/google';
 import { parseTheme, THEME_COOKIE } from '@/config/theme';
+import { ServiceWorkerRegister } from '@/components/shell/service-worker-register';
 
 export const metadata: Metadata = {
   title: { default: 'Spurs Pay', template: '%s · Spurs Pay' },
   description: 'Payment methods and checkout for Spurs products.',
+  icons: { apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'Spurs Pay', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
@@ -29,7 +32,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <html lang="en-NG" className={inter.variable} data-theme={theme === 'system' ? undefined : theme}>
-      <body className="min-h-screen bg-background text-foreground antialiased">{children}</body>
+      <body className="min-h-screen bg-background text-foreground antialiased">
+        {children}
+        <ServiceWorkerRegister />
+      </body>
     </html>
   );
 }

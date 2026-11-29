@@ -155,3 +155,4 @@ When you choose against a rule in this document, add a line here with the date, 
 | 2026-11-29 | Home and shell | Use "Scan QR" and "Settings" labels; keep unbuilt Rewards and money-action routes hidden behind flags. | Labels should be explicit, and flags must not expose routes before they ship. |
 | 2026-11-29 | Settings | List Payment methods because it left the tab bar. | Keep payment methods reachable from Settings after removing the dedicated navigation tab. |
 | 2026-11-29 | Tokens | Darken light-theme `--success` to `#146c34`. | Badge text on `success-soft` was below 4.5:1. |
+| 2026-11-29 | Offline | Offline shell caches only a static `/offline` page, no payment or method data. | Shared devices and stale pages could imply a payment outcome. |

@@ -69,7 +69,7 @@ States:
 | Wallet unavailable | Explain that the balance cannot be loaded; do not show a stale or fabricated amount |
 | No activity | "No activity yet." with the relevant available action |
 | No rewards | Hide the rewards summary or show the service's real empty state |
-| Offline | Show only safe cached method/payment details; do not imply a payment succeeded |
+| Offline | Offline shows a static page. Authenticated pages are never cached. Do not imply a payment succeeded |
 | Account blocked | Explain the restriction and the action needed before any affected money action |
 
 Dependencies: profile/verification state, Wallet, transfer, QR, payment-method, rewards, and activity services.
@@ -232,5 +232,5 @@ Full-screen state for suspended accounts or a required verification step that pr
 
 ## 9. Offline and network failure
 
-- No connection: show "You appear to be offline." Safe cached method and activity details may remain visible. Do not claim a payment failed or succeeded.
+- No connection: show "You appear to be offline." The offline shell is static and authenticated pages are never cached. Do not claim a payment failed or succeeded.
 - Timeout: show "We couldn't confirm this payment yet." Retry/status checks must use the same session and idempotency key. Never create a duplicate payment just because the response was lost.

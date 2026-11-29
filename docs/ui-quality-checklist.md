@@ -32,7 +32,7 @@ Review each screen at 360 px, 430 px and 1280 px wide, in light and dark.
 - [ ] Loading uses a skeleton that matches the final layout
 - [ ] Empty state says what belongs here and offers the next action when one is appropriate
 - [ ] Error state uses the catalogue and offers retry
-- [ ] Offline shows cached data where it exists and disables money actions with a reason
+- [ ] Offline shows a static page and never caches authenticated payment or method data
 - [ ] Partial failure (next page) keeps the list and shows a retry row
 - [ ] Blocked state (suspended, Wallet unavailable, email unverified) explains and offers the fix
 - [ ] Success is one clear confirmation, then the next action

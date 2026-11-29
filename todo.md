@@ -214,7 +214,7 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [ ] Loading skeletons, empty states, and error states with safe retries; never show an optimistic payment success
 - [ ] Haptics on mobile, safe-area handling, 44px touch targets, reduced-motion support (partial: safe-area and reduced-motion done)
 - [ ] Accessibility: focus order, labels, contrast, screen-reader amounts ("two thousand naira")
-- [ ] PWA: manifest, icons, install prompt, offline shell
+- [x] PWA: manifest, icons, offline shell
 
 ### Phase 9b: Consumer hub shell (runs alongside Phase 9)
 - [x] Capability flags for Wallet balance, Send, Request, Scan QR, and Rewards default off

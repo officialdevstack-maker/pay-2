@@ -9,6 +9,10 @@ describe('proxy', () => {
     '/api/cron/maintenance',
     '/api/merchant/checkout-sessions/SPY_ABCDEFGHJKMNPQRS',
     '/api/service/checkout/sessions',
+    '/offline',
+    '/manifest.webmanifest',
+    '/sw.js',
+    '/icons/icon-192.png',
   ])('lets %s reach its own auth guard', (path) => {
     const response = proxy(new NextRequest(`https://pay.test${path}`));
     expect(response.headers.get('x-middleware-next')).toBe('1');

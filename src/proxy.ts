@@ -7,6 +7,10 @@ export function proxy(request: NextRequest) {
   if (
     path.startsWith('/auth/') ||
     path === '/signed-out' ||
+    path === '/offline' ||
+    path === '/manifest.webmanifest' ||
+    path === '/sw.js' ||
+    path.startsWith('/icons/') ||
     path.startsWith('/api/hooks/') ||
     path.startsWith('/api/webhooks/') ||
     path.startsWith('/api/cron/') ||
