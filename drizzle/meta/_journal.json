@@ -85,6 +85,13 @@
       "when": 1794899712259,
       "tag": "0011_solid_vindicator",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795951694492,
+      "tag": "0012_transfer_intents",
+      "breakpoints": true
     }
   ]
 }

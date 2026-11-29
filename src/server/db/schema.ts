@@ -222,6 +222,35 @@ export const webhookEvents = pgTable(
   ],
 );
 
+export const transferIntents = pgTable(
+  'transfer_intents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    senderId: uuid('sender_id').notNull().references(() => payUsers.id),
+    recipientId: uuid('recipient_id').notNull().references(() => payUsers.id),
+    amount: bigint('amount', { mode: 'bigint' }).notNull(),
+    note: text('note'),
+    idempotencyKey: text('idempotency_key').notNull(),
+    requestHash: text('request_hash').notNull(),
+    status: text('status').$type<'open' | 'completed' | 'cancelled'>().notNull().default('open'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    transferReference: text('transfer_reference'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('transfer_intents_sender_key_uq').on(t.senderId, t.idempotencyKey),
+    index('transfer_intents_sender_created_idx').on(t.senderId, t.createdAt),
+    check('transfer_intents_amount_chk', sql`${t.amount} > 0`),
+    check('transfer_intents_status_chk', sql`${t.status} in ('open', 'completed', 'cancelled')`),
+    check('transfer_intents_not_self_chk', sql`${t.senderId} <> ${t.recipientId}`),
+    check(
+      'transfer_intents_completed_chk',
+      sql`(${t.status} <> 'completed') or (${t.transferReference} is not null and ${t.completedAt} is not null)`,
+    ),
+  ],
+);
+
 export const beneficiaries = pgTable(
   'beneficiaries',
   {
