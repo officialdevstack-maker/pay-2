@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, CreditCard, House, Send, Settings, type LucideIcon } from 'lucide-react';
+import { Clock, Gift, House, Settings, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BUILT_NAV, isNavActive, type NavIcon } from '@/config/nav';
@@ -8,8 +8,7 @@ import { cn } from '@/lib/cn';
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   home: House,
-  card: CreditCard,
-  send: Send,
+  gift: Gift,
   clock: Clock,
   settings: Settings,
 };

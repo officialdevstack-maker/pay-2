@@ -1,10 +1,10 @@
 # Spurs Pay: Build TODO
 
-Spurs Pay is the payment-methods and hosted-checkout service for **Spurs-owned products and approved external merchants** in the first release. Spurs products use a private authenticated integration; external merchants use managed onboarding, scoped API credentials, signed payment webhooks, and settlement. **Spurs Wallet is a separate service** that owns Wallet balances and its customer UI; it uses Pay's authenticated service API to fund Wallet. Pay does not own customer balances or expose P2P transfer screens.
+Spurs Pay is a consumer payments hub and hosted-checkout service for **Spurs-owned products and approved external merchants**. The hub UI ships behind feature flags; **Spurs Wallet remains the balance owner** and Pay must not create a duplicate balance. P2P and `product='pay'` wallet routes are legacy and must not be exposed as the new Pay flows until they use a verified Wallet-owned contract.
 
 Tick items as they land. Do not start a phase until the previous phase's "Done when" is true.
 
-**Status:** The existing auth, ledger, provider, funding, Wallet, and P2P modules remain in the repository. P2P routes and the `product='pay'` customer wallet are legacy implementation, not the new Pay product scope; retain them for review/reuse and do not expand their UI. Checkout, payment methods, and Wallet funding through the service API are not implemented. Items marked `(partial)` or `(stub)` are not fully done.
+**Status:** The existing auth, ledger, provider, funding, Wallet, and P2P modules remain in the repository. The hub's Wallet, transfer, QR, and rewards contracts are not implemented in Pay's UI. Checkout, payment methods, and Wallet funding through the service API are not implemented. Items marked `(partial)` or `(stub)` are not fully done.
 
 ---
 
@@ -200,6 +200,7 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 
 ### Phase 8: Activity, receipts, notifications
 - [ ] Activity feed of checkout payments (cursor pagination as volume requires); keep Wallet top-ups in Wallet activity
+- ActivityItem carries `source`; non-checkout sources need their service contract.
 - [ ] Payment detail/receipt with merchant, method summary, status, date and our reference (`SPY_...`)
 - [ ] Notify customers and merchants only from server-confirmed payment state; sign and retry external webhooks, and make delivery replay-safe
 - [ ] Optional: push (PWA) later
@@ -209,11 +210,19 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [x] Payment methods: Wallet availability, tokenized saved cards, bank transfer option; no Pay balance or Add money page
 - [ ] Checkout: responsive method selection and method-specific states
 - [ ] Activity and payment detail/receipt
-- [ ] Settings: Accounts profile link, appearance, sign out; no Pay tag or PIN
+- [x] Settings: Accounts profile link, appearance, sign out; no Pay tag or PIN
 - [ ] Loading skeletons, empty states, and error states with safe retries; never show an optimistic payment success
 - [ ] Haptics on mobile, safe-area handling, 44px touch targets, reduced-motion support (partial: safe-area and reduced-motion done)
 - [ ] Accessibility: focus order, labels, contrast, screen-reader amounts ("two thousand naira")
 - [ ] PWA: manifest, icons, install prompt, offline shell
+
+### Phase 9b: Consumer hub shell (runs alongside Phase 9)
+- [x] Capability flags for Wallet balance, Send, Request, Scan QR, and Rewards default off
+- [x] Home hub sections and quick actions remain hidden until their flags are enabled
+- [x] Navigation keeps Payment methods reachable from Settings instead of a separate tab
+- [ ] Wallet balance read contract, then enable `walletBalance`
+- [ ] Send, Request, Scan QR, and Rewards: ship each route and service contract before enabling its flag
+- [ ] Add money: link to the Wallet app only when `WALLET_APP_URL` is configured and the Wallet funding flow is ready
 
 ### Phase 10: Reconciliation, reversals, and merchant settlement
 - [ ] Reconcile pending checkout and funding attempts against provider status; safely resolve stuck and unknown outcomes

@@ -1,4 +1,4 @@
-export type NavIcon = 'home' | 'card' | 'send' | 'clock' | 'settings';
+export type NavIcon = 'home' | 'gift' | 'clock' | 'settings';
 
 export interface NavItem {
   label: string;
@@ -14,10 +14,9 @@ export interface NavItem {
 
 export const NAV: readonly NavItem[] = [
   { label: 'Home', href: '/', icon: 'home', ready: true, also: ['/add-money'] },
-  { label: 'Payment methods', shortLabel: 'Methods', href: '/payment-methods', icon: 'card', ready: true },
-  { label: 'Pay', href: '/pay', icon: 'send', ready: false },
   { label: 'Activity', href: '/activity', icon: 'clock', ready: true },
-  { label: 'Settings', href: '/settings', icon: 'settings', ready: true },
+  { label: 'Rewards', href: '/rewards', icon: 'gift', ready: false },
+  { label: 'Settings', href: '/settings', icon: 'settings', ready: true, also: ['/payment-methods'] },
 ];
 
 export const BUILT_NAV = NAV.filter((item) => item.ready);

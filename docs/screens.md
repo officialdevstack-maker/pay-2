@@ -19,7 +19,7 @@ Mobile                                  Desktop (768+)
 │                          │            │ Activity                     │
 │                          │            │ Rewards                      │
 ├──────────────────────────┤            │ Methods                      │
-│Home Activity Rewards Me  │            │ Settings                     │
+│Home Activity Rewards Settings│         │ Settings                     │
 └──────────────────────────┘            └────────┴─────────────────────┘
 ```
 
@@ -36,8 +36,7 @@ Rules: navigation contains only built routes. Send, Request, Scan, and Add money
 │ ₦24,500.00       Hide    │  ← authoritative Wallet response only
 │ [Add money]              │
 ├──────────────────────────┤
-│ [Send] [Request] [Scan]  │  ← clear, labeled quick actions
-│ [Pay a business]         │
+│ [Send] [Request] [Scan QR]│  ← clear, labeled quick actions
 ├──────────────────────────┤
 │ Payment methods   Manage │
 │ Visa •••• 5438           │
@@ -206,13 +205,11 @@ Show a rewards summary and history only when backed by the rewards service. Labe
 ```
 ┌──────────────────────────┐
 │ Settings                 │
-│ ┌──────────────────────┐ │
-│ │ Name from Accounts   │ │
-│ │ email@example.com    │ │
-│ ├──────────────────────┤ │
-│ │ Manage in Accounts   │ │
-│ │ Appearance           │ │
-│ └──────────────────────┘ │
+│ Name from Accounts       │
+│ email@example.com        │
+│ Payment methods          │
+│ Manage in Spurs Accounts │
+│ Appearance               │
 │ [ Sign out ]             │
 └──────────────────────────┘
 ```

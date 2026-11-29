@@ -28,6 +28,7 @@ describe('env', () => {
     async () => {
       const { env } = await load();
       expect(env.ADMIN_CONFIG_URL).toBe('');
+      expect(env.WALLET_APP_URL).toBe('');
     },
     15_000,
   );

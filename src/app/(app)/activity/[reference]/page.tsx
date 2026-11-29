@@ -28,7 +28,7 @@ export default async function ActivityReceiptPage({ params }: { params: Promise<
       </Card>
 
       <ListGroup>
-        <ListRow title="Merchant" subtitle={receipt.title} />
+        {receipt.source === 'checkout' ? <ListRow title="Merchant" subtitle={receipt.title} /> : null}
         {receipt.method ? <ListRow title="Payment method" subtitle={receipt.method} /> : null}
         {receipt.description ? <ListRow title="Description" subtitle={receipt.description} /> : null}
         <ListRow title="Date" subtitle={formatReceiptDate(receipt.createdAt)} />

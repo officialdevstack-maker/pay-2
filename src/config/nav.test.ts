@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNavActive, NAV } from './nav';
+import { BUILT_NAV, isNavActive, NAV } from './nav';
 
 const item = (label: string) => NAV.find((entry) => entry.label === label)!;
 
@@ -15,8 +15,12 @@ describe('isNavActive', () => {
     expect(isNavActive('/activityx', item('Activity'))).toBe(false);
   });
 
-  it('matches payment methods route and its subpaths', () => {
-    expect(isNavActive('/payment-methods', item('Payment methods'))).toBe(true);
-    expect(isNavActive('/payment-methods/add', item('Payment methods'))).toBe(true);
+  it('keeps Settings highlighted on payment methods routes', () => {
+    expect(isNavActive('/payment-methods', item('Settings'))).toBe(true);
+    expect(isNavActive('/payment-methods/add', item('Settings'))).toBe(true);
+  });
+
+  it('hides routes that are not built', () => {
+    expect(BUILT_NAV.map((entry) => entry.label)).toEqual(['Home', 'Activity', 'Settings']);
   });
 });

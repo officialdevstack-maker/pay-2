@@ -132,12 +132,10 @@ export function BankTransferPanel({
         <AmountDisplay kobo={BigInt(amount)} size="md" />
       </Card>
 
-      <div role="status">
-        <Banner tone="info">
-          Waiting for your transfer. We will confirm it here once it arrives, usually within a few minutes. You can
-          leave this page and check Activity.
-        </Banner>
-      </div>
+      <Banner tone="info">
+        Waiting for your transfer. We will confirm it here once it arrives, usually within a few minutes. You can
+        leave this page and check Activity.
+      </Banner>
     </section>
   );
 }

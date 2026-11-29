@@ -21,6 +21,7 @@ const schema = z
     NOTIFICATIONS_SERVICE_API_KEY: z.string().default(''),
     PAYMENTS_WEBHOOK_TOKEN: z.string().default(''),
     CONTACT_PEPPER: z.string().min(32, 'CONTACT_PEPPER must be at least 32 characters').optional(),
+    WALLET_APP_URL: z.union([z.url(), z.literal('')]).default(''),
   })
   .superRefine((value, ctx) => {
     if (Boolean(value.NOTIFICATIONS_SERVICE_URL) !== Boolean(value.NOTIFICATIONS_SERVICE_API_KEY)) {

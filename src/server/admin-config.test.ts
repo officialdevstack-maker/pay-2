@@ -110,6 +110,35 @@ describe('admin payment config', () => {
     expect(policy.walletLimits.pay.maxBalanceKobo).toBe(60_000_000n);
   });
 
+  it('keeps hub capabilities off unless Admin turns them on', async () => {
+    stubConfigResponse();
+    const { getPayPolicyConfig } = await import('./admin-config');
+    const { features } = await getPayPolicyConfig();
+
+    expect(Object.values(features).every((value) => value === false)).toBe(true);
+  });
+
+  it('reads hub capability flags from Admin config', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            app: 'pay',
+            config: { ...config, PAY_FEATURE_WALLET_BALANCE: 'true', PAY_FEATURE_REQUEST: 'on' },
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+    const { getPayPolicyConfig } = await import('./admin-config');
+    const { features } = await getPayPolicyConfig();
+
+    expect(features.walletBalance).toBe(true);
+    expect(features.request).toBe(true);
+    expect(features.send).toBe(false);
+  });
+
   it('creates the active provider from Admin credentials', async () => {
     stubConfigResponse();
     const { getProvider } = await import('./providers');

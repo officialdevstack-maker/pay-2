@@ -63,6 +63,8 @@ Money in is `text-success` with a `+`. Money out is `text-foreground` with a `âˆ
 
 Contrast: body text and `muted` on `background` and `surface` must stay at 4.5:1 or better in both themes. Check `warning` text on `warning-soft` before shipping; if it fails, use `foreground` for the text and keep `warning` for the icon only.
 
+In the light theme, `success` is `#146c34` to meet the 4.5:1 contrast requirement on `success-soft`.
+
 ## 3. Typography
 
 One family: Inter (`font-sans`). Weights 400 and 500 only.

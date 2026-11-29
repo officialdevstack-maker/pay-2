@@ -7,6 +7,9 @@ import { checkoutAttempts, checkoutSessions, merchants } from '@/server/db/schem
 export const ACTIVITY_FILTERS = ['all', 'paid', 'pending'] as const;
 export type ActivityFilter = (typeof ACTIVITY_FILTERS)[number];
 
+export const ACTIVITY_SOURCES = ['checkout', 'transfer', 'request', 'funding', 'reward'] as const;
+export type ActivitySource = (typeof ACTIVITY_SOURCES)[number];
+
 export const parseFilter = (value: string | undefined): ActivityFilter =>
   (ACTIVITY_FILTERS as readonly string[]).includes(value ?? '') ? (value as ActivityFilter) : 'all';
 
@@ -22,6 +25,8 @@ const STATUS_LABEL: Record<PublicCheckoutStatus, string> = {
 const METHOD_LABEL = { wallet: 'Spurs Wallet', card: 'Card', bank_transfer: 'Bank transfer' } as const;
 
 export interface ActivityItem {
+  /** The service that owns this item and its status. Never imply sources share one ledger state. */
+  source: ActivitySource;
   reference: string;
   title: string;
   status: PublicCheckoutStatus;
@@ -64,6 +69,7 @@ export async function listActivity(userId: string, filter: ActivityFilter = 'all
     rows.map(async ({ session, merchantName }) => {
       const status = await getCheckoutStatus(session);
       return {
+        source: 'checkout',
         reference: session.reference,
         title: merchantName,
         status,
@@ -94,6 +100,7 @@ export async function getActivityReceipt(userId: string, reference: string): Pro
 
   const status = await getCheckoutStatus(row.session);
   return {
+    source: 'checkout',
     reference: row.session.reference,
     title: row.merchantName,
     status,

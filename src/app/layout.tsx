@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import './globals.css';
 import { Inter } from 'next/font/google';
+import { parseTheme, THEME_COOKIE } from '@/config/theme';
 
 export const metadata: Metadata = {
   title: { default: 'Spurs Pay', template: '%s · Spurs Pay' },
@@ -23,9 +25,10 @@ const inter = Inter({
   display: 'swap',
 });
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en-NG" className={inter.variable}>
+    <html lang="en-NG" className={inter.variable} data-theme={theme === 'system' ? undefined : theme}>
       <body className="min-h-screen bg-background text-foreground antialiased">{children}</body>
     </html>
   );

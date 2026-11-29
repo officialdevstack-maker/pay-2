@@ -2,7 +2,7 @@ import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { CHECKOUT } from '@/config/checkout';
-import { FEATURES } from '@/config/features';
+import { FEATURES, type FeatureFlags, type FeatureName } from '@/config/features';
 import { FEES } from '@/config/fees';
 import { RATE_RULES } from '@/config/rate-limits';
 import { WALLET_LIMITS } from '@/config/limits';
@@ -17,6 +17,15 @@ const configResponse = z.object({
 const CACHE_MS = 30_000;
 let cached: { expiresAt: number; config: Record<string, string> } | undefined;
 let loading: Promise<Record<string, string>> | undefined;
+
+const FEATURE_KEYS: Record<FeatureName, readonly string[]> = {
+  cardTokenization: ['PAY_CARD_TOKENIZATION', 'PAY_METHOD_CARD_TOKENIZATION', 'PAY_CARD_TOKENIZATION_ENABLED'],
+  walletBalance: ['PAY_FEATURE_WALLET_BALANCE'],
+  send: ['PAY_FEATURE_SEND'],
+  request: ['PAY_FEATURE_REQUEST'],
+  scan: ['PAY_FEATURE_SCAN'],
+  rewards: ['PAY_FEATURE_REWARDS'],
+};
 
 const asNumber = (config: Record<string, string>, aliases: string[], fallback: number): number => {
   for (const alias of aliases) {
@@ -41,7 +50,7 @@ const asBigInt = (config: Record<string, string>, aliases: string[], fallback: b
   return fallback;
 };
 
-const asBoolean = (config: Record<string, string>, aliases: string[], fallback: boolean): boolean => {
+const asBoolean = (config: Record<string, string>, aliases: readonly string[], fallback: boolean): boolean => {
   for (const alias of aliases) {
     const raw = config[alias];
     if (raw == null || raw.trim() === '') continue;
@@ -104,9 +113,7 @@ export async function getPayPolicyConfig(): Promise<{
     attemptGraceSeconds: number;
     maxAmountKobo: bigint;
   };
-  features: {
-    cardTokenization: boolean;
-  };
+  features: FeatureFlags;
   fees: {
     cardFundingBps: number;
   };
@@ -167,7 +174,12 @@ export async function getPayPolicyConfig(): Promise<{
         : asBigInt(config, ['PAY_MAX_AMOUNT_KOBO', 'PAY_CHECKOUT_MAX_AMOUNT_KOBO'], CHECKOUT.maxAmountKobo),
     },
     features: {
-      cardTokenization: asBoolean(config, ['PAY_CARD_TOKENIZATION', 'PAY_METHOD_CARD_TOKENIZATION', 'PAY_CARD_TOKENIZATION_ENABLED'], FEATURES.cardTokenization),
+      cardTokenization: asBoolean(config, FEATURE_KEYS.cardTokenization, FEATURES.cardTokenization),
+      walletBalance: asBoolean(config, FEATURE_KEYS.walletBalance, FEATURES.walletBalance),
+      send: asBoolean(config, FEATURE_KEYS.send, FEATURES.send),
+      request: asBoolean(config, FEATURE_KEYS.request, FEATURES.request),
+      scan: asBoolean(config, FEATURE_KEYS.scan, FEATURES.scan),
+      rewards: asBoolean(config, FEATURE_KEYS.rewards, FEATURES.rewards),
     },
     fees: {
       cardFundingBps: managed?.fees?.cardFundingBps

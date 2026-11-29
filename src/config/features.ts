@@ -1,7 +1,15 @@
 /**
- * Flip to true only when approved tokenized card entry exists and /payment-methods/add ships.
- * Until then the "Add payment method" action is hidden, not disabled.
+ * Keep each capability off until its route and service contract are ready.
+ * The Admin flag controls visibility; it does not create missing functionality.
  */
 export const FEATURES = {
   cardTokenization: false,
+  walletBalance: false,
+  send: false,
+  request: false,
+  scan: false,
+  rewards: false,
 } as const;
+
+export type FeatureName = keyof typeof FEATURES;
+export type FeatureFlags = Record<FeatureName, boolean>;

@@ -39,8 +39,8 @@ export function AmountDisplay({
         hidden && 'min-w-[7ch]',
         className,
       )}
-      aria-label={hidden ? 'Balance hidden' : spokenNaira(kobo, { sign })}
     >
+      <span className="sr-only">{hidden ? 'Balance hidden' : spokenNaira(kobo, { sign })}</span>
       <span aria-hidden="true">{hidden ? '\u2022\u2022\u2022\u2022' : `${prefix}${text}`}</span>
     </span>
   );

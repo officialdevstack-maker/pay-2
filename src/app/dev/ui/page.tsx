@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { QuickActions } from '@/components/home/quick-actions';
+import { WalletCard } from '@/components/home/wallet-card';
+import { AppearanceSetting } from '@/components/settings/appearance-setting';
 import { AmountDisplay } from '@/components/ui/amount-display';
 import { Avatar } from '@/components/ui/avatar';
 import { Banner } from '@/components/ui/banner';
@@ -41,6 +44,27 @@ function ThemePreview({ theme, label }: { theme: 'light' | 'dark'; label: string
           <AmountDisplay kobo={300000n} size="md" sign="in" />
           <AmountDisplay kobo={1250000n} size="lg" hidden />
         </Card>
+      </Section>
+
+      <Section title="Naira glyph">
+        <Card className="space-y-2 p-4">
+          <p className="type-body">₦12,500.00 regular</p>
+          <p className="type-body-strong">₦12,500.00 medium</p>
+          <AmountDisplay kobo={1250000n} size="xl" />
+        </Card>
+      </Section>
+
+      <Section title="Wallet card">
+        <WalletCard wallet={{ status: 'ok', balance: 2450000n }} addMoneyUrl="/" />
+        <WalletCard wallet={{ status: 'unavailable' }} />
+      </Section>
+
+      <Section title="Quick actions">
+        <QuickActions features={{ cardTokenization: false, walletBalance: true, send: true, request: true, scan: true, rewards: false }} />
+      </Section>
+
+      <Section title="Appearance">
+        <Card className="p-4"><AppearanceSetting initial="system" /></Card>
       </Section>
 
       <Section title="Buttons">
