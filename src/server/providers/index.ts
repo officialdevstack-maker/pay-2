@@ -4,7 +4,7 @@ import { AppError } from '@/lib/errors';
 import { getAdminPayConfig } from '@/server/admin-config';
 import type { PaymentProvider } from './types';
 
-export type { IdentityField, PaymentProvider, ProviderEvent, ProviderEventType } from './types';
+export type { IdentityField, PaymentCheck, PaymentProvider, ProviderEvent, ProviderEventType } from './types';
 export { mapProviderError, ProviderError } from './errors';
 export { isBrandSafe } from './brand';
 

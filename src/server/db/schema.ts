@@ -620,6 +620,29 @@ export const fundingRequests = pgTable(
   ],
 );
 
+export const bankAccounts = pgTable(
+  'bank_accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => payUsers.id, { onDelete: 'cascade' }),
+    bankCode: text('bank_code').notNull(),
+    bankName: text('bank_name').notNull(),
+    accountNumber: text('account_number').notNull(),
+    accountName: text('account_name').notNull(),
+    status: text('status').$type<'active' | 'needs_attention'>().notNull().default('active'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('bank_accounts_user_account_uq').on(t.userId, t.bankCode, t.accountNumber),
+    index('bank_accounts_user_idx').on(t.userId),
+    check('bank_accounts_code_chk', sql`${t.bankCode} ~ '^[A-Za-z0-9_-]{2,20}$'`),
+    check('bank_accounts_number_chk', sql`${t.accountNumber} ~ '^[0-9]{8,20}$'`),
+    check('bank_accounts_status_chk', sql`${t.status} in ('active', 'needs_attention')`),
+  ],
+);
+
 export const paymentMethods = pgTable(
   'payment_methods',
   {

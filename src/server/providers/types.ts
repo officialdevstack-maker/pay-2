@@ -39,6 +39,8 @@ export interface TransferResult {
   providerRef: string | null;
 }
 
+export type PaymentCheck = { status: 'paid'; amount: Kobo } | { status: 'not_found' };
+
 interface BaseEvent {
   /** Unique per provider event. Used for dedupe and as the ledger idempotency key. */
   eventId: string;
@@ -89,4 +91,9 @@ export interface PaymentProvider {
    * (TIMEOUT / UNAVAILABLE) to make the provider retry the webhook later.
    */
   confirmEvent?(event: ProviderEvent): Promise<boolean>;
+  /**
+   * Optional. Asks the provider whether the account issued for `reference` has received a
+   * successful payment. Throws a ProviderError (TIMEOUT / UNAVAILABLE) when it cannot tell.
+   */
+  verifyPayment?(reference: string): Promise<PaymentCheck>;
 }

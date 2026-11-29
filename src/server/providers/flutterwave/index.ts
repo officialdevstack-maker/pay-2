@@ -143,6 +143,25 @@ export function createFlutterwaveProvider(credentials: { secretKey: string; webh
       return parsed.data.status.toLowerCase() === 'successful' || parsed.data.status.toLowerCase() === 'success';
     },
 
+    async verifyPayment(reference) {
+      try {
+        const result = await request(
+          'GET',
+          `/transactions/verify_by_reference?tx_ref=${encodeURIComponent(reference)}`,
+          { retries: 1 },
+        );
+        const parsed = verifiedTransaction.safeParse(result);
+        if (!parsed.success) return { status: 'not_found' };
+        const status = parsed.data.status.toLowerCase();
+        if (status !== 'successful' && status !== 'success') return { status: 'not_found' };
+        const amount = parseNairaToKobo(String(parsed.data.amount));
+        return amount !== null && amount > 0n ? { status: 'paid', amount } : { status: 'not_found' };
+      } catch (error) {
+        if (error instanceof ProviderError && error.kind === 'REJECTED') return { status: 'not_found' };
+        throw error;
+      }
+    },
+
     parseWebhook(rawBody): ProviderEvent | null {
       let body: unknown;
       try {
