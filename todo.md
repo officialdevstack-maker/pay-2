@@ -229,6 +229,7 @@ Wallet is a separate service. It calls Pay for money movement and shares Account
 - [x] Record the initial settlement decision set in `docs/settlement-decisions.md`
 - [x] Set checkout fee to 250 bps (2.5%) and a zero flat fee; snapshot fee/net amounts on checkout sessions
 - [x] Add fee posting to `settleSession`, with webhook `feeAmount` and `netAmount`
+- [x] Decide one-bank-destination, on-demand payout, 1-day holding period and N1,000 minimum settlement policy
 - [ ] Reconcile pending checkout and funding attempts against provider status; safely resolve stuck and unknown outcomes
 - [ ] On payment reversal/refund, create linked ledger reversals and notify only after server confirmation
 - [ ] Reconcile provider clearing and settlement accounts; unmatched funding goes to `suspense`

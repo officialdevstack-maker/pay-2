@@ -276,6 +276,6 @@ Track these once analytics exist. Aim for direction, not vanity.
 | Provider card form: unbranded embedded tokenization or an approved branding exception | Determines whether the card method can satisfy provider secrecy |
 | Checkout result delivery for external merchants: signed webhook/callback details | Stage 1 uses authenticated status polling; external merchants need trusted, retryable delivery without duplicate side effects |
 | External merchant onboarding, due diligence, credential lifecycle and webhook configuration | External access must be approved, scoped, revocable, and supportable |
-| Merchant account mapping, settlement schedule, fees, refunds and reconciliation | Every merchant needs balanced postings and auditable, predictable payouts |
+| Merchant account mapping, settlement schedule, fees, refunds and reconciliation | Resolved: fees are 2.5% paid at checkout with no flat fee, merchants use one verified bank destination, launch payouts are on-demand with a 1-day hold and N1,000 minimum, and full refunds only are supported |
 | Funding-account and card top-up API contract for Wallet | Defines product mapping, authorization, idempotency, and how provider events credit Wallet |
 | Real provider, fee schedule, limits, and confirmation of the 60-minute payment expiry | These affect eligibility, copy, and pending states |

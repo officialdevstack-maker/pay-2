@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, eq, inArray } from 'drizzle-orm';
 import { AppError } from '@/lib/errors';
-import { post, systemAccountId } from '@/modules/ledger';
+import { post, systemAccountId, type EntryInput } from '@/modules/ledger';
 import { db, type Tx } from '@/server/db/client';
 import { checkoutAttempts, checkoutSessions, merchants } from '@/server/db/schema';
 import { enqueueMerchantWebhook } from '@/modules/merchant-webhooks';
@@ -60,15 +60,21 @@ async function run(
   const [merchant] = await tx.select().from(merchants).where(eq(merchants.id, session.merchantId)).limit(1);
   if (!merchant) throw new AppError('INTERNAL', 'Merchant missing.');
 
+  const entries: EntryInput[] = [
+    { accountId: options.sourceAccountId ?? await systemAccountId('provider_clearing', tx), direction: 'debit', amount: session.amount },
+  ];
+  if (session.netAmount > 0n) {
+    entries.push({ accountId: merchant.ledgerAccountId, direction: 'credit' as const, amount: session.netAmount });
+  }
+  if (session.feeAmount > 0n) {
+    entries.push({ accountId: await systemAccountId('fees', tx), direction: 'credit' as const, amount: session.feeAmount });
+  }
+
   const posted = await post(
     {
       type: 'payment',
       idempotency: { scope: `checkout:${session.id}`, key: idempotencyKey },
-      entries: [
-        { accountId: options.sourceAccountId ?? await systemAccountId('provider_clearing', tx), direction: 'debit', amount: session.amount },
-        { accountId: merchant.ledgerAccountId, direction: 'credit', amount: session.netAmount },
-        { accountId: await systemAccountId('fees', tx), direction: 'credit', amount: session.feeAmount },
-      ],
+      entries,
       metadata: {
         session: session.reference,
         merchant: merchant.id,
