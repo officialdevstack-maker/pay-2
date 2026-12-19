@@ -14,6 +14,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const collapsed = (await cookies()).get(NAV_COOKIE)?.value === 'collapsed';
   const accountsUrl = new URL(env.ACCOUNTS_ISSUER).origin;
   const hasBottomNav = BUILT_NAV.length > 1;
+  const account = {
+    label: user.name ?? user.email ?? 'Your account',
+    email: user.name ? user.email : undefined,
+    seed: user.sub,
+    picture: user.picture,
+    accountsUrl,
+  };
 
   return (
     <ShellFrame initialCollapsed={collapsed}>
@@ -28,17 +35,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <BottomNav />
 
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pt-[env(safe-area-inset-top)] md:max-w-[560px] md:pt-8 lg:max-w-[904px]">
-        <Navbar
-          account={{
-            label: user.name ?? user.email ?? 'Your account',
-            email: user.name ? user.email : undefined,
-            seed: user.sub,
-            picture: user.picture,
-            accountsUrl,
-          }}
-        />
+      <Navbar account={account} />
 
+      <div className="mx-auto flex min-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] w-full max-w-md flex-col md:min-h-[calc(100dvh-3.5rem)] md:max-w-[560px] md:pt-8 lg:max-w-[904px]">
         {!user.emailVerified && (
           <div className="mb-2 px-5 md:px-6">
             <Banner

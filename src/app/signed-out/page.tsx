@@ -10,9 +10,9 @@ export default async function SignedOutPage({
   const { error } = await searchParams;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pt-[env(safe-area-inset-top)] md:max-w-[904px]">
+    <div className="flex min-h-dvh w-full flex-col">
       <Navbar account={null} showLogoOnDesktop />
-      <main className="flex flex-1 flex-col items-center justify-center gap-4 px-5 pb-24 text-center">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-5 pb-24 text-center md:max-w-[904px]">
         <h1 className="type-title">{error ? 'We could not sign you in' : 'You’re signed out'}</h1>
         <p className="type-body-sm text-muted">
           {error

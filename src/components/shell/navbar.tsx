@@ -13,7 +13,7 @@ export function Navbar({
   showLogoOnDesktop?: boolean;
 }) {
   return (
-    <header className="flex h-14 items-center justify-between px-5 md:px-6">
+    <header className="flex h-[calc(3.5rem_+_env(safe-area-inset-top))] w-full items-center justify-between px-5 pt-[env(safe-area-inset-top)] md:h-14 md:px-6 md:pt-0">
       <Link
         href="/"
         aria-label="Spurs Pay home"
