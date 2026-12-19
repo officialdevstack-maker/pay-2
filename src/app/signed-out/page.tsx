@@ -1,3 +1,5 @@
+import { Logo } from '@/components/brand/logo';
+
 export const metadata = { title: 'Signed out' };
 
 export default async function SignedOutPage({
@@ -9,6 +11,7 @@ export default async function SignedOutPage({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
+      <Logo size={36} />
       <h1 className="text-2xl font-bold">{error ? 'We could not sign you in' : 'You’re signed out'}</h1>
       <p className="text-sm text-muted">
         {error

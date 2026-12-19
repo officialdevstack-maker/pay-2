@@ -3,6 +3,7 @@
 import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Logo } from '@/components/brand/logo';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { BUILT_NAV, isNavActive } from '@/config/nav';
@@ -46,7 +47,11 @@ export function Sidebar({ account }: { account: SidebarAccount }) {
             <PanelLeftClose aria-hidden="true" size={20} strokeWidth={1.75} />
           )}
         </button>
-        {collapsed ? null : <span className="truncate text-lg font-bold tracking-tight">Spurs Pay</span>}
+        {collapsed ? null : (
+          <Link href="/" aria-label="Spurs Pay home" className="inline-flex min-w-0 items-center rounded-control">
+            <Logo />
+          </Link>
+        )}
       </div>
 
       <nav aria-label="Main" className="mt-2">

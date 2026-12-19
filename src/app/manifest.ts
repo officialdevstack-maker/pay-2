@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'Spurs Pay',
     short_name: 'Spurs Pay',
-    description: 'Payment methods and checkout for Spurs products.',
+    description: 'Pay with your Spurs Wallet at Spurs products and approved merchants.',
     lang: 'en-NG',
     start_url: '/',
     scope: '/',

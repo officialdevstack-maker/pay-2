@@ -4,10 +4,25 @@ import './globals.css';
 import { Inter } from 'next/font/google';
 import { parseTheme, THEME_COOKIE } from '@/config/theme';
 import { ServiceWorkerRegister } from '@/components/shell/service-worker-register';
+import { env } from '@/env';
+
+const description = 'Pay with your Spurs Wallet at Spurs products and approved merchants.';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.APP_URL),
+  applicationName: 'Spurs Pay',
   title: { default: 'Spurs Pay', template: '%s · Spurs Pay' },
-  description: 'Payment methods and checkout for Spurs products.',
+  description,
+  robots: { index: false, follow: false },
+  formatDetection: { telephone: false, email: false, address: false },
+  openGraph: {
+    type: 'website',
+    siteName: 'Spurs Pay',
+    title: 'Spurs Pay',
+    description,
+    locale: 'en_NG',
+  },
+  twitter: { card: 'summary', title: 'Spurs Pay', description },
   icons: { apple: '/icons/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'Spurs Pay', statusBarStyle: 'default' },
 };

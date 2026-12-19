@@ -10,6 +10,8 @@ describe('proxy', () => {
     '/api/merchant/checkout-sessions/SPY_ABCDEFGHJKMNPQRS',
     '/api/service/checkout/sessions',
     '/offline',
+    '/icon.svg',
+    '/opengraph-image',
     '/manifest.webmanifest',
     '/sw.js',
     '/icons/icon-192.png',
