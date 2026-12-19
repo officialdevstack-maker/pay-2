@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { BottomNav } from '@/components/shell/app-nav';
+import { Navbar } from '@/components/shell/navbar';
 import { ShellFrame } from '@/components/shell/shell-frame';
 import { Sidebar } from '@/components/shell/sidebar';
 import { Banner } from '@/components/ui/banner';
@@ -34,9 +35,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <BottomNav />
 
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pt-[env(safe-area-inset-top)] md:max-w-[560px] md:pt-8 lg:max-w-[904px]">
-        <header className="flex h-14 items-center px-5 md:hidden">
-          <span className="text-lg font-bold tracking-tight">Spurs Pay</span>
-        </header>
+        <Navbar
+          account={{
+            label: user.name ?? user.email ?? 'Your account',
+            email: user.name ? user.email : undefined,
+            seed: user.sub,
+            accountsUrl,
+          }}
+        />
 
         {!user.emailVerified && (
           <div className="mb-2 px-5 md:px-6">
