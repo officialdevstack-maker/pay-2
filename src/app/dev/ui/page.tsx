@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Logo, LogoMark } from '@/components/brand/logo';
 import { AsideCard } from '@/components/home/aside-card';
 import { QuickActions } from '@/components/home/quick-actions';
 import { RecentActivity } from '@/components/home/recent-activity';
@@ -43,6 +44,12 @@ function ThemePreview({ theme, label }: { theme: 'light' | 'dark'; label: string
       className="space-y-8 rounded-card bg-background p-5 text-foreground"
     >
       <h2 className="type-heading">{label} theme</h2>
+      <Section title="Brand">
+        <div className="flex items-center gap-4">
+          <LogoMark size={36} />
+          <Logo size={36} />
+        </div>
+      </Section>
       <Section title="Navigation">
         <Segmented
           label="Activity filters"
