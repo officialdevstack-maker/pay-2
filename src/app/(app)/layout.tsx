@@ -24,13 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         Skip to content
       </a>
 
-      <Sidebar
-        account={{
-          label: user.name ?? user.email ?? 'Your account',
-          email: user.name ? user.email : undefined,
-          seed: user.sub,
-        }}
-      />
+      <Sidebar />
 
       <BottomNav />
 

@@ -51,10 +51,11 @@ export function AccountMenu({ account }: { account: AccountMenuProps }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label="Account menu"
-        className="flex h-11 items-center gap-2 rounded-full pr-1 transition duration-press hover:bg-sunken focus-visible:ring-2 focus-visible:ring-primary"
+        aria-label={`Account menu for ${account.label}`}
+        className="flex h-11 items-center gap-2 rounded-full pr-2 transition duration-press hover:bg-sunken focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Avatar name={account.label} seed={account.seed} size={32} />
+        <span className="type-body-sm hidden max-w-40 truncate font-medium md:block">{account.label}</span>
         <ChevronDown
           aria-hidden="true"
           size={16}

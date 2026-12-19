@@ -1,25 +1,16 @@
 'use client';
 
-import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/brand/logo';
-import { Avatar } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import { BUILT_NAV, isNavActive } from '@/config/nav';
 import { cn } from '@/lib/cn';
 import { NAV_ICONS } from './app-nav';
 import { useSidebar } from './shell-frame';
 
-export interface SidebarAccount {
-  label: string;
-  /** Shown under the name. Omit when the label already is the email. */
-  email?: string;
-  seed: string;
-}
-
 /** Desktop rail (768 and up). Hidden on mobile, where the tab bar takes over. */
-export function Sidebar({ account }: { account: SidebarAccount }) {
+export function Sidebar() {
   const { collapsed, toggle } = useSidebar();
   const pathname = usePathname();
   const hint = (text: string) => (collapsed ? text : undefined);
@@ -80,37 +71,6 @@ export function Sidebar({ account }: { account: SidebarAccount }) {
         </ul>
       </nav>
 
-      <div className="mt-auto space-y-1 border-t border-border pt-3">
-        <Link
-          href="/settings"
-          title={hint(account.label)}
-          aria-label={collapsed ? `${account.label}, open settings` : undefined}
-          className={cn(
-            'flex h-14 items-center gap-3 rounded-control transition duration-press hover:bg-sunken',
-            collapsed ? 'justify-center' : 'px-3',
-          )}
-        >
-          <Avatar name={account.label} seed={account.seed} />
-          {collapsed ? null : (
-            <span className="min-w-0">
-              <span className="type-body-strong block truncate">{account.label}</span>
-              {account.email ? <span className="type-caption block truncate text-muted">{account.email}</span> : null}
-            </span>
-          )}
-        </Link>
-
-        <form action="/auth/logout" method="post">
-          <Button
-            type="submit"
-            variant="ghost"
-            title={hint('Sign out')}
-            className={cn('w-full gap-3', collapsed ? 'px-0' : 'justify-start px-3')}
-          >
-            <LogOut aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0" />
-            <span className={cn(collapsed && 'sr-only')}>Sign out</span>
-          </Button>
-        </form>
-      </div>
     </aside>
   );
 }
