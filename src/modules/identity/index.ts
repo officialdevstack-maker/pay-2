@@ -13,6 +13,7 @@ import { syncContacts } from '@/modules/profile/contacts';
 import { db } from '@/server/db/client';
 import { authSessions, oidcAuthRequests, payUsers } from '@/server/db/schema';
 import { authClient } from './client';
+import { profilePictureUrl } from './profile-picture';
 import { safeReturnTo } from './return-to';
 import { decrypt, encrypt } from './seal';
 import { resolveSession, SESSION_ID, sessionExpiry, type SessionRow } from './session';
@@ -40,6 +41,7 @@ export interface CurrentUser {
   name?: string;
   username?: string;
   email?: string;
+  picture?: string;
   emailVerified: boolean;
   authTime: Date;
 }
@@ -67,12 +69,14 @@ function authTimeOf(claims: IdTokenClaims, required: boolean): number {
 
 function asUser(claims: IdTokenClaims, options: { requireAuthTime?: boolean } = {}): StoredUser {
   if (!claims.sub) throw new AppError('UNAUTHENTICATED', 'Sign-in did not return a valid user.', 401);
+  const picture = profilePictureUrl(claims.picture);
   return {
     sub: claims.sub,
     auth_time: authTimeOf(claims, Boolean(options.requireAuthTime)),
     ...(typeof claims.name === 'string' && { name: claims.name }),
     ...(typeof claims.preferred_username === 'string' && { username: claims.preferred_username }),
     ...(typeof claims.email === 'string' && { email: claims.email }),
+    ...(picture && { picture }),
     ...(typeof claims.email_verified === 'boolean' && { email_verified: claims.email_verified }),
   };
 }
@@ -175,6 +179,7 @@ export const getUser = cache(async (): Promise<CurrentUser | null> => {
     name: user.name,
     username: user.username,
     email: user.email,
+    picture: user.picture,
     emailVerified: user.email_verified === true,
     authTime: new Date((user.auth_time ?? session.createdAt.getTime() / 1000) * 1000),
   };

@@ -34,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             label: user.name ?? user.email ?? 'Your account',
             email: user.name ? user.email : undefined,
             seed: user.sub,
+            picture: user.picture,
             accountsUrl,
           }}
         />

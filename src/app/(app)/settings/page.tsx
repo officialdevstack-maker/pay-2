@@ -1,12 +1,12 @@
 import { AtSign, CreditCard, ExternalLink } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { AppearanceSetting } from '@/components/settings/appearance-setting';
-import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ListGroup } from '@/components/ui/list-group';
 import { ListRow } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
+import { ProfileAvatar } from '@/components/ui/profile-avatar';
 import { parseTheme, THEME_COOKIE } from '@/config/theme';
 import { env } from '@/env';
 import { requireUser } from '@/modules/identity';
@@ -27,7 +27,7 @@ export default async function SettingsPage() {
 
       <Card className="p-4">
         <div className="flex items-center gap-3">
-          <Avatar name={label} seed={user.sub} size={48} />
+          <ProfileAvatar name={label} seed={user.sub} picture={user.picture} size={48} />
           <div className="min-w-0">
             <p className="type-body-strong truncate">{label}</p>
             {user.name && user.email ? <p className="type-body-sm truncate text-muted">{user.email}</p> : null}

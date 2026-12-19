@@ -78,6 +78,7 @@ export const authSessions = pgTable(
         name?: string;
         username?: string;
         email?: string;
+        picture?: string;
         email_verified?: boolean;
         auth_time?: number;
       }>()
