@@ -8,10 +8,45 @@ export type { IdentityField, PaymentCheck, PaymentProvider, ProviderEvent, Provi
 export { mapProviderError, ProviderError } from './errors';
 export { isBrandSafe } from './brand';
 
-/** Credentials and the active provider are resolved from Admin's encrypted config store. */
-export async function getProvider(): Promise<PaymentProvider> {
+export async function getEnabledProviderIds(): Promise<Array<'flutterwave' | 'paymentpoint'>> {
   const config = await getAdminPayConfig();
-  const provider = config.PAY_PROVIDER || 'sandbox';
+  const configured = (config.PAY_ENABLED_PROVIDERS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter((value): value is 'flutterwave' | 'paymentpoint' =>
+      value === 'flutterwave' || value === 'paymentpoint',
+    );
+  if (configured.length > 0) return [...new Set(configured)];
+  const legacy = config.PAY_PROVIDER;
+  return legacy === 'flutterwave' || legacy === 'paymentpoint' ? [legacy] : [];
+}
+
+export async function getProvidersForMethod(
+  method: 'bank_transfer' | 'card' | 'ussd',
+): Promise<Array<'flutterwave' | 'paymentpoint'>> {
+  const config = await getAdminPayConfig();
+  let assignments: Record<string, unknown> = {};
+  try {
+    assignments = JSON.parse(config.PAY_PROVIDER_METHODS ?? '{}') as Record<string, unknown>;
+  } catch {
+    throw new AppError('SERVICE_UNAVAILABLE', 'Payment method routing is not configured.', 503);
+  }
+  const enabled = await getEnabledProviderIds();
+  return enabled.filter((provider) => {
+    const methods = assignments[provider];
+    return Array.isArray(methods) && methods.includes(method);
+  });
+}
+
+/** Credentials and provider assignments are resolved from Admin's encrypted config store. */
+export async function getProvider(providerId?: string): Promise<PaymentProvider> {
+  const config = await getAdminPayConfig();
+  const enabled = await getEnabledProviderIds();
+  const provider = providerId ?? enabled[0] ?? config.PAY_PROVIDER ?? 'sandbox';
+
+  if (provider !== 'sandbox' && enabled.length > 0 && !enabled.includes(provider)) {
+    throw new AppError('SERVICE_UNAVAILABLE', 'This payment provider is not enabled.', 503);
+  }
 
   if (provider === 'sandbox') {
     if (env.NODE_ENV === 'production') {

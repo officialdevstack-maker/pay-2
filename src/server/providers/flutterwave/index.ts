@@ -82,7 +82,34 @@ export function createFlutterwaveProvider(credentials: { secretKey: string; webh
 
     listBanks: async () => notEnabled(),
     resolveAccount: async () => notEnabled(),
-    createFundingAccount: async () => notEnabled(),
+    async createFundingAccount({ userRef, name, email, bvn }) {
+      if (!/^\d{11}$/.test(bvn) || !name.trim() || !email.trim()) {
+        throw new ProviderError('REJECTED', 'verified Accounts identity details are required');
+      }
+      const [firstname, ...remainingName] = name.trim().split(/\s+/);
+      const lastname = remainingName.join(' ') || firstname;
+      const raw = await request('POST', '/virtual-account-numbers', {
+        body: {
+          email,
+          is_permanent: true,
+          bvn,
+          tx_ref: `wallet_${userRef}`,
+          firstname,
+          lastname,
+          narration: 'Spurs Wallet',
+        },
+      });
+      const parsed = virtualAccount.safeParse(raw);
+      if (!parsed.success) {
+        throw new ProviderError('REJECTED', 'permanent virtual account payload was malformed');
+      }
+      return {
+        accountNumber: parsed.data.account_number,
+        accountName: name.trim(),
+        bankName: parsed.data.bank_name,
+        providerRef: parsed.data.flw_ref,
+      };
+    },
     initiateTransfer: async () => notEnabled(),
     getTransferStatus: async () => notEnabled(),
 

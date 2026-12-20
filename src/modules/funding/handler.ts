@@ -3,8 +3,9 @@ import { and, eq, or } from 'drizzle-orm';
 import { getBalance, post, systemAccountId } from '@/modules/ledger';
 import { getPayPolicyConfig } from '@/server/admin-config';
 import type { Tx } from '@/server/db/client';
-import { fundingRequests, wallets } from '@/server/db/schema';
+import { fundingRequests, walletFundingAccounts, wallets } from '@/server/db/schema';
 import type { ProviderEvent } from '@/server/providers';
+import { getAdminPayConfig } from '@/server/admin-config';
 
 type Funding = Extract<ProviderEvent, { type: 'funding.received' }>;
 
@@ -34,7 +35,7 @@ export async function handleWalletFunding(event: Funding, tx: Tx): Promise<boole
   if (!where) return false;
 
   const matches = await tx.select().from(fundingRequests).where(where).for('update');
-  if (matches.length === 0) return false;
+  if (matches.length === 0) return creditPermanentWalletAccount(event, tx);
 
   const byReference = event.reference ? matches.find((row) => row.reference === event.reference) : undefined;
   const byAccount = event.accountNumber
@@ -42,6 +43,48 @@ export async function handleWalletFunding(event: Funding, tx: Tx): Promise<boole
     : undefined;
   if (byReference && byAccount && byReference.id !== byAccount.id) {
     await toSuspense(tx, event, 'identifier_mismatch');
+    return true;
+  }
+
+  async function creditPermanentWalletAccount(event: Funding, tx: Tx): Promise<boolean> {
+    if (
+      !event.accountNumber ||
+      (event.provider !== 'flutterwave' && event.provider !== 'paymentpoint')
+    ) return false;
+    const [account] = await tx
+      .select()
+      .from(walletFundingAccounts)
+      .where(and(
+        eq(walletFundingAccounts.accountNumber, event.accountNumber),
+        eq(walletFundingAccounts.provider, event.provider),
+        eq(walletFundingAccounts.status, 'active'),
+      ))
+      .for('update');
+    if (!account) return false;
+
+    const config = await getAdminPayConfig();
+    const baseUrl = config.PAY_WALLET_API_URL?.trim();
+    const secret = config.PAY_WALLET_INTERNAL_SECRET?.trim();
+    if (!baseUrl || !secret) {
+      throw new Error('Wallet virtual-account deposit delivery is not configured.');
+    }
+    const response = await fetch(new URL('/api/private/wallet/va-deposit', baseUrl), {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-internal-secret': secret,
+      },
+      body: JSON.stringify({
+        accountNumber: event.accountNumber,
+        amount: event.amount.toString(),
+        reference: `pay2_${event.provider}_${event.eventId}`,
+      }),
+      signal: AbortSignal.timeout(8_000),
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      throw new Error(`Wallet deposit service returned HTTP ${response.status}.`);
+    }
     return true;
   }
   const row = byReference ?? byAccount;

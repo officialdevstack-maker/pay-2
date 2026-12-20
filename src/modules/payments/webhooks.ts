@@ -11,14 +11,15 @@ import { getHandler } from './handlers';
  * Verify, store (deduped by provider event id), then process.
  * A failed handler never fails the HTTP response; the sweep retries it.
  */
-export async function ingestWebhook(rawBody: string, headers: Headers): Promise<void> {
-  const provider = await getProvider();
+export async function ingestWebhook(rawBody: string, headers: Headers, providerId?: string): Promise<void> {
+  const provider = await getProvider(providerId);
   if (!provider.verifyWebhook(rawBody, headers)) {
     throw new AppError('FORBIDDEN', 'Request not allowed.', 403);
   }
 
-  const event = provider.parseWebhook(rawBody);
-  if (!event) return;
+  const parsedEvent = provider.parseWebhook(rawBody);
+  if (!parsedEvent) return;
+  const event = { ...parsedEvent, provider: provider.driver };
 
   if (provider.confirmEvent) {
     let confirmed: boolean;
@@ -48,14 +49,15 @@ export async function processEvent(id: string, parsed?: ProviderEvent): Promise<
   try {
     return await db.transaction(async (tx) => {
       const claimed = await tx.execute(sql`
-        select id, type, raw_body as "rawBody" from webhook_events
+        select id, type, driver, raw_body as "rawBody" from webhook_events
         where id = ${id} and status in ('received', 'failed')
         for update skip locked
       `);
-      const row = claimed.rows[0] as { id: string; type: string; rawBody: string } | undefined;
+      const row = claimed.rows[0] as { id: string; type: string; driver: string; rawBody: string } | undefined;
       if (!row) return 'skipped';
 
-      const event = parsed ?? (await getProvider()).parseWebhook(row.rawBody);
+      const parsedEvent = parsed ?? (await getProvider(row.driver)).parseWebhook(row.rawBody);
+      const event = parsedEvent ? { ...parsedEvent, provider: row.driver } : null;
       if (!event) {
         await tx
           .update(webhookEvents)

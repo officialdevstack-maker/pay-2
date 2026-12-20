@@ -655,6 +655,36 @@ export const fundingRequests = pgTable(
   ],
 );
 
+export const walletFundingAccounts = pgTable(
+  'wallet_funding_accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => payUsers.id, { onDelete: 'cascade' }),
+    clientId: text('client_id').notNull(),
+    provider: text('provider').$type<'flutterwave' | 'paymentpoint'>().notNull(),
+    accountNumber: text('account_number').unique(),
+    accountName: text('account_name'),
+    bankName: text('bank_name'),
+    providerRef: text('provider_ref'),
+    status: text('status').$type<'creating' | 'active' | 'failed' | 'unknown'>().notNull().default('creating'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('wallet_funding_accounts_client_user_provider_uq').on(t.clientId, t.userId, t.provider),
+    index('wallet_funding_accounts_user_idx').on(t.userId, t.createdAt),
+    check('wallet_funding_accounts_provider_chk', sql`${t.provider} in ('flutterwave', 'paymentpoint')`),
+    check(
+      'wallet_funding_accounts_status_chk',
+      sql`${t.status} in ('creating', 'active', 'failed', 'unknown')`,
+    ),
+    check(
+      'wallet_funding_accounts_number_chk',
+      sql`${t.accountNumber} is null or ${t.accountNumber} ~ '^[0-9]{8,20}$'`,
+    ),
+  ],
+);
+
 export const bankAccounts = pgTable(
   'bank_accounts',
   {

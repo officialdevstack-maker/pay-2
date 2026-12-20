@@ -44,9 +44,11 @@ export function createPaymentPointProvider(credentials: {
 }): PaymentProvider {
   async function createAccount(input: {
     reference: string;
-    amount: Kobo;
+    amount?: Kobo;
     customerName: string;
     phoneNumber: string;
+    bvn?: string;
+    permanent?: boolean;
   }) {
     const host = new URL(env.APP_URL).hostname;
     const domain = host.includes('.') ? host : 'example.com';
@@ -62,10 +64,11 @@ export function createPaymentPointProvider(credentials: {
         email: `pay+${input.reference.toLowerCase()}@${domain}`,
         name: input.customerName,
         phoneNumber: input.phoneNumber,
-        bankCode: ['20897'],
+        bankCode: input.permanent ? ['20946', '20897'] : ['20897'],
         businessId: credentials.businessId,
-        accountType: 'dynamic',
-        amount: nairaNumber(input.amount),
+        ...(input.permanent
+          ? { idType: 'bvn', idNumber: input.bvn }
+          : { accountType: 'dynamic', amount: nairaNumber(input.amount!) }),
       }),
       signal: AbortSignal.timeout(15_000),
     }).catch((error: unknown) => {
@@ -106,10 +109,21 @@ export function createPaymentPointProvider(credentials: {
 
   return {
     driver: 'paymentpoint',
-    requiredIdentity: ['name', 'phone'],
+    requiredIdentity: ['bvn', 'name', 'phone'],
     listBanks: async () => notEnabled(),
     resolveAccount: async () => notEnabled(),
-    createFundingAccount: async () => notEnabled(),
+    async createFundingAccount({ userRef, name, email, bvn, phoneNumber }) {
+      if (!/^\d{11}$/.test(bvn) || !name.trim() || !email.trim() || !phoneNumber.trim()) {
+        throw new ProviderError('REJECTED', 'verified Accounts identity details are required');
+      }
+      return createAccount({
+        reference: userRef,
+        customerName: name.trim(),
+        phoneNumber: phoneNumber.trim(),
+        bvn,
+        permanent: true,
+      });
+    },
     initiateTransfer: async () => notEnabled(),
     getTransferStatus: async () => notEnabled(),
 

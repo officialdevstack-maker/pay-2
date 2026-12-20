@@ -209,7 +209,13 @@ export async function getPayPolicyConfig(): Promise<{
 
 export async function verifyProviderWebhookToken(providerId: string, token: string): Promise<boolean> {
   const config = await getAdminPayConfig();
-  if ((config.PAY_PROVIDER || 'sandbox') !== providerId) return false;
+  const enabled = (config.PAY_ENABLED_PROVIDERS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (enabled.length > 0 ? !enabled.includes(providerId) : (config.PAY_PROVIDER || 'sandbox') !== providerId) {
+    return false;
+  }
 
   const expectedValue = config[`PAY_${providerId.toUpperCase()}_WEBHOOK_SECRET`] ?? '';
   if (!expectedValue) return false;

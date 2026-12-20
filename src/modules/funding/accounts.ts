@@ -1,0 +1,135 @@
+import 'server-only';
+import { and, eq } from 'drizzle-orm';
+import { AppError } from '@/lib/errors';
+import { logger } from '@/lib/logger';
+import { assertUserActive } from '@/modules/service/deps';
+import { db } from '@/server/db/client';
+import { walletFundingAccounts } from '@/server/db/schema';
+import { getVerifiedAccountDetails } from '@/server/accounts/identity';
+import { getProvidersForMethod, isBrandSafe, ProviderError } from '@/server/providers';
+import { getProvider } from '@/server/providers';
+import { provisionUser } from '@/modules/service/users';
+
+type ProviderId = 'flutterwave' | 'paymentpoint';
+
+export async function ensureWalletFundingAccounts(input: {
+  clientId: string;
+  product: 'pay' | 'wallet';
+  sub: string;
+  name: string;
+  email: string;
+}) {
+  if (input.product !== 'wallet') {
+    throw new AppError('FORBIDDEN', 'This client cannot provision Wallet funding accounts.', 403);
+  }
+  await assertUserActive(input.sub);
+  const user = await provisionUser(input.sub);
+  const providers = await getProvidersForMethod('bank_transfer');
+  if (providers.length === 0) {
+    throw new AppError('SERVICE_UNAVAILABLE', 'No bank-transfer provider is enabled.', 503);
+  }
+
+  const identity = await getVerifiedAccountDetails(input.sub);
+  const name = identity.name ?? input.name.trim();
+  if (!identity.bvn || !name || !input.email.trim()) {
+    throw new AppError(
+      'VALIDATION_FAILED',
+      'Verify your name and BVN in Spurs Accounts and add an email before creating funding accounts.',
+      422,
+    );
+  }
+
+  return Promise.all(providers.map(async (providerId: ProviderId) => {
+    const [created] = await db
+      .insert(walletFundingAccounts)
+      .values({
+        userId: user.id,
+        clientId: input.clientId,
+        provider: providerId,
+      })
+      .onConflictDoNothing({
+        target: [
+          walletFundingAccounts.clientId,
+          walletFundingAccounts.userId,
+          walletFundingAccounts.provider,
+        ],
+      })
+      .returning();
+
+    if (!created) {
+      const [existing] = await db
+        .select()
+        .from(walletFundingAccounts)
+        .where(and(
+          eq(walletFundingAccounts.clientId, input.clientId),
+          eq(walletFundingAccounts.userId, user.id),
+          eq(walletFundingAccounts.provider, providerId),
+        ))
+        .limit(1);
+      if (!existing) throw new AppError('INTERNAL', 'Could not load a funding account.');
+      return publicAccount(existing);
+    }
+
+    try {
+      const account = await (await getProvider(providerId)).createFundingAccount({
+        userRef: input.sub,
+        name,
+        email: input.email.trim(),
+        bvn: identity.bvn,
+        phoneNumber: identity.phoneNumber ?? '',
+      });
+      if (
+        !/^\d{8,20}$/.test(account.accountNumber) ||
+        !account.accountName.trim() ||
+        !account.bankName.trim() ||
+        !isBrandSafe(account.accountName) ||
+        !isBrandSafe(account.bankName)
+      ) {
+        throw new ProviderError('REJECTED', 'provider returned unsafe or invalid account details');
+      }
+      const [saved] = await db
+        .update(walletFundingAccounts)
+        .set({
+          accountNumber: account.accountNumber,
+          accountName: account.accountName,
+          bankName: account.bankName,
+          providerRef: account.providerRef,
+          status: 'active',
+          updatedAt: new Date(),
+        })
+        .where(eq(walletFundingAccounts.id, created.id))
+        .returning();
+      if (!saved) throw new AppError('INTERNAL', 'Could not save the funding account.');
+      return publicAccount(saved);
+    } catch (error) {
+      const unknown =
+        error instanceof ProviderError && ['TIMEOUT', 'UNAVAILABLE', 'UNKNOWN'].includes(error.kind);
+      await db
+        .update(walletFundingAccounts)
+        .set({ status: unknown ? 'unknown' : 'failed', updatedAt: new Date() })
+        .where(eq(walletFundingAccounts.id, created.id));
+      logger.error('permanent Wallet funding account creation failed', {
+        provider: providerId,
+        userId: user.id,
+        error,
+      });
+      return {
+        provider: providerId,
+        status: unknown ? 'unknown' as const : 'failed' as const,
+        accountNumber: null,
+        accountName: null,
+        bankName: null,
+      };
+    }
+  }));
+}
+
+function publicAccount(account: typeof walletFundingAccounts.$inferSelect) {
+  return {
+    provider: account.provider,
+    status: account.status,
+    accountNumber: account.accountNumber,
+    accountName: account.accountName,
+    bankName: account.bankName,
+  };
+}

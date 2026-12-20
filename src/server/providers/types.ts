@@ -45,6 +45,7 @@ interface BaseEvent {
   /** Unique per provider event. Used for dedupe and as the ledger idempotency key. */
   eventId: string;
   occurredAt: Date;
+  provider?: string;
 }
 
 export type ProviderEvent =
@@ -69,7 +70,13 @@ export interface PaymentProvider {
   readonly requiredIdentity: readonly IdentityField[];
   listBanks(): Promise<Bank[]>;
   resolveAccount(input: { bankCode: string; accountNumber: string }): Promise<ResolvedAccount>;
-  createFundingAccount(input: { userRef: string; name: string; email: string }): Promise<FundingAccount>;
+  createFundingAccount(input: {
+    userRef: string;
+    name: string;
+    email: string;
+    bvn: string;
+    phoneNumber: string;
+  }): Promise<FundingAccount>;
   createCheckoutAccount(input: {
     reference: string;
     amount: Kobo;

@@ -15,6 +15,6 @@ export const POST = route(async (request) => {
     throw new AppError('NOT_FOUND', 'Not found.', 404);
   }
 
-  await ingestWebhook(await request.text(), request.headers);
+  await ingestWebhook(await request.text(), request.headers, provider);
   return Response.json({ ok: true });
 });
