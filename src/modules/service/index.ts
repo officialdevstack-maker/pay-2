@@ -18,6 +18,8 @@ export {
   parseActivityQuery,
   parseBody,
   fundingBody,
+  fundingAccountBody,
+  walletCheckoutBody,
   parseIdempotencyKey,
   parseUnifiedActivityQuery,
   parseSub,

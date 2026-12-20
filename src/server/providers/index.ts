@@ -31,6 +31,9 @@ export async function getProvidersForMethod(
   } catch {
     throw new AppError('SERVICE_UNAVAILABLE', 'Payment method routing is not configured.', 503);
   }
+  if (!assignments || typeof assignments !== 'object' || Array.isArray(assignments)) {
+    throw new AppError('SERVICE_UNAVAILABLE', 'Payment method routing is not configured.', 503);
+  }
   const enabled = await getEnabledProviderIds();
   return enabled.filter((provider) => {
     const methods = assignments[provider];
@@ -44,7 +47,7 @@ export async function getProvider(providerId?: string): Promise<PaymentProvider>
   const enabled = await getEnabledProviderIds();
   const provider = providerId ?? enabled[0] ?? config.PAY_PROVIDER ?? 'sandbox';
 
-  if (provider !== 'sandbox' && enabled.length > 0 && !enabled.includes(provider)) {
+  if (provider !== 'sandbox' && enabled.length > 0 && !enabled.some((id) => id === provider)) {
     throw new AppError('SERVICE_UNAVAILABLE', 'This payment provider is not enabled.', 503);
   }
 

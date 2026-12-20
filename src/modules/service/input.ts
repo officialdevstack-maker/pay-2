@@ -18,6 +18,13 @@ export const fundingAccountBody = z.strictObject({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(254),
 });
+export const walletCheckoutBody = z.strictObject({
+  sub,
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().email().max(254),
+  amountKobo: z.string().regex(/^[1-9]\d{0,14}$/, 'Amount must be whole kobo above zero.'),
+  method: z.enum(['card', 'ussd']),
+});
 export const walletActivityBody = z.strictObject({
   sub,
   reference: z.string().regex(/^wtx_[a-f0-9]{20}$/),

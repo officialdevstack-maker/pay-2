@@ -46,6 +46,7 @@ export function createPaymentPointProvider(credentials: {
     reference: string;
     amount?: Kobo;
     customerName: string;
+    email?: string;
     phoneNumber: string;
     bvn?: string;
     permanent?: boolean;
@@ -61,7 +62,7 @@ export function createPaymentPointProvider(credentials: {
         accept: 'application/json',
       },
       body: JSON.stringify({
-        email: `pay+${input.reference.toLowerCase()}@${domain}`,
+        email: input.email ?? `pay+${input.reference.toLowerCase()}@${domain}`,
         name: input.customerName,
         phoneNumber: input.phoneNumber,
         bankCode: input.permanent ? ['20946', '20897'] : ['20897'],
@@ -119,6 +120,7 @@ export function createPaymentPointProvider(credentials: {
       return createAccount({
         reference: userRef,
         customerName: name.trim(),
+        email: email.trim(),
         phoneNumber: phoneNumber.trim(),
         bvn,
         permanent: true,

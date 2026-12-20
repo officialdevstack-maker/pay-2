@@ -22,6 +22,10 @@ export interface FundingAccount {
   providerRef: string;
 }
 
+export interface HostedCheckout {
+  checkoutUrl: string;
+}
+
 export interface TransferRequest {
   /** Our own reference (SPY_...), also the idempotency handle at the provider. */
   reference: string;
@@ -77,6 +81,14 @@ export interface PaymentProvider {
     bvn: string;
     phoneNumber: string;
   }): Promise<FundingAccount>;
+  createHostedCheckout?(input: {
+    reference: string;
+    amount: Kobo;
+    method: 'card' | 'ussd';
+    name: string;
+    email: string;
+    returnUrl: string;
+  }): Promise<HostedCheckout>;
   createCheckoutAccount(input: {
     reference: string;
     amount: Kobo;

@@ -94,3 +94,22 @@ verified name and phone needed by PaymentPoint, from Spurs Accounts when creatin
 the account. Admin 2 supplies its existing Accounts internal secret to Pay through
 the server-only runtime config endpoint; no additional Pay environment variable is
 needed. Identity details are not stored or logged by Pay.
+
+## Wallet provider funding
+
+Admin 2 can independently enable Flutterwave and PaymentPoint and assign methods.
+For Wallet bank transfers, Pay creates one permanent provider account per enabled
+provider in parallel and stores provider-specific account records. The Wallet
+service client must be registered with the `pay:service` scope and mapped to
+`wallet` in Admin 2's service-client grants. Pay requires verified identity details
+from Accounts for each provider account.
+
+Flutterwave supports bank transfer plus Flutterwave-hosted card and USSD checkout.
+PaymentPoint is transfer-only in this integration; its card and USSD methods remain
+unavailable until official API contracts are verified. No card data is collected
+by Wallet or Pay. Configure `WALLET_API_URL`, `WALLET_APP_URL`, and
+`WALLET_INTERNAL_SECRET` in Admin 2; the secret must match Wallet's
+`INTERNAL_API_SECRET`. Provider webhook deposits and hosted checkout settlements
+are sent directly to Wallet's idempotent internal credit endpoint. Wallet owns the
+balance ledger; Pay-2 records the corresponding activity and checkout lifecycle.
+Apply the generated Drizzle migration before enabling these settings.

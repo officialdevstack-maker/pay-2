@@ -1,0 +1,2 @@
+DROP INDEX "wallet_funding_accounts_client_user_provider_uq";--> statement-breakpoint
+CREATE UNIQUE INDEX "wallet_funding_accounts_user_provider_uq" ON "wallet_funding_accounts" USING btree ("user_id","provider");

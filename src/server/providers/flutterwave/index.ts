@@ -19,6 +19,7 @@ const virtualAccount = z.object({
   bank_name: z.string().min(1),
   flw_ref: z.string().min(1),
 });
+const hostedPayment = z.object({ link: z.string().url() });
 
 const verifiedTransaction = z.object({
   status: z.string(),
@@ -110,6 +111,32 @@ export function createFlutterwaveProvider(credentials: { secretKey: string; webh
         providerRef: parsed.data.flw_ref,
       };
     },
+    async createHostedCheckout({ reference, amount, method, name, email, returnUrl }) {
+      const raw = await request('POST', '/payments', {
+        body: {
+          tx_ref: reference,
+          amount: nairaNumber(amount),
+          currency: 'NGN',
+          redirect_url: returnUrl,
+          payment_options: method === 'card' ? 'card' : 'ussd',
+          customer: { email, name },
+          customizations: {
+            title: 'Spurs Wallet',
+            description: 'Wallet top-up',
+          },
+        },
+      });
+      const parsed = hostedPayment.safeParse(raw);
+      if (!parsed.success) throw new ProviderError('REJECTED', 'hosted checkout response was malformed');
+      const checkoutUrl = new URL(parsed.data.link);
+      if (
+        checkoutUrl.protocol !== 'https:' ||
+        !(checkoutUrl.hostname === 'flutterwave.com' || checkoutUrl.hostname.endsWith('.flutterwave.com'))
+      ) {
+        throw new ProviderError('REJECTED', 'hosted checkout returned an unexpected URL');
+      }
+      return { checkoutUrl: checkoutUrl.toString() };
+    },
     initiateTransfer: async () => notEnabled(),
     getTransferStatus: async () => notEnabled(),
 
@@ -157,16 +184,16 @@ export function createFlutterwaveProvider(credentials: { secretKey: string; webh
 
     async confirmEvent(event) {
       if (event.type !== 'funding.received') return true;
-      const reference = event.reference ?? event.accountNumber;
-      if (!reference) return false;
-
-      const result = await request('GET', `/transactions/verify_by_reference?tx_ref=${encodeURIComponent(reference)}`);
+      if (!/^\d+$/.test(event.eventId)) return false;
+      const result = await request('GET', `/transactions/${encodeURIComponent(event.eventId)}/verify`);
       const parsed = verifiedTransaction.safeParse(result);
       if (!parsed.success) return false;
+      if (event.reference && parsed.data.tx_ref !== event.reference) return false;
 
       const rawAmount = typeof parsed.data.amount === 'number' ? parsed.data.amount : Number(parsed.data.amount);
       const providerAmount = Number.isFinite(rawAmount) ? BigInt(Math.round(rawAmount * 100)) : null;
       if (!providerAmount || providerAmount !== event.amount) return false;
+      if (parsed.data.currency && parsed.data.currency.toUpperCase() !== 'NGN') return false;
       return parsed.data.status.toLowerCase() === 'successful' || parsed.data.status.toLowerCase() === 'success';
     },
 

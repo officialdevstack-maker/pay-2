@@ -671,7 +671,7 @@ export const walletFundingAccounts = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    uniqueIndex('wallet_funding_accounts_client_user_provider_uq').on(t.clientId, t.userId, t.provider),
+    uniqueIndex('wallet_funding_accounts_user_provider_uq').on(t.userId, t.provider),
     index('wallet_funding_accounts_user_idx').on(t.userId, t.createdAt),
     check('wallet_funding_accounts_provider_chk', sql`${t.provider} in ('flutterwave', 'paymentpoint')`),
     check(
@@ -681,6 +681,42 @@ export const walletFundingAccounts = pgTable(
     check(
       'wallet_funding_accounts_number_chk',
       sql`${t.accountNumber} is null or ${t.accountNumber} ~ '^[0-9]{8,20}$'`,
+    ),
+  ],
+);
+
+export const walletCheckoutAttempts = pgTable(
+  'wallet_checkout_attempts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => payUsers.id, { onDelete: 'cascade' }),
+    clientId: text('client_id').notNull(),
+    provider: text('provider').$type<'flutterwave'>().notNull(),
+    method: text('method').$type<'card' | 'ussd'>().notNull(),
+    amount: bigint('amount', { mode: 'bigint' }).notNull(),
+    reference: text('reference').notNull().unique(),
+    idempotencyKey: text('idempotency_key').notNull(),
+    requestHash: text('request_hash').notNull(),
+    checkoutUrl: text('checkout_url'),
+    status: text('status').$type<'creating' | 'pending' | 'credited' | 'failed' | 'unknown'>().notNull().default('creating'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('wallet_checkout_attempts_client_user_key_uq').on(t.clientId, t.userId, t.idempotencyKey),
+    index('wallet_checkout_attempts_user_idx').on(t.userId, t.createdAt),
+    check('wallet_checkout_attempts_amount_chk', sql`${t.amount} > 0`),
+    check('wallet_checkout_attempts_reference_chk', sql`${t.reference} ~ '^SPY_[A-Z0-9]{16}$'`),
+    check('wallet_checkout_attempts_idempotency_chk', sql`${t.idempotencyKey} ~ '^[A-Za-z0-9_-]{16,128}$'`),
+    check('wallet_checkout_attempts_hash_chk', sql`${t.requestHash} ~ '^[a-f0-9]{64}$'`),
+    check('wallet_checkout_attempts_method_chk', sql`${t.method} in ('card', 'ussd')`),
+    check(
+      'wallet_checkout_attempts_status_chk',
+      sql`${t.status} in ('creating', 'pending', 'credited', 'failed', 'unknown')`,
+    ),
+    check(
+      'wallet_checkout_attempts_url_chk',
+      sql`${t.checkoutUrl} is null or ${t.checkoutUrl} ~ '^https://[^[:space:]]+$'`,
     ),
   ],
 );

@@ -29,9 +29,28 @@ export async function ensureWalletFundingAccounts(input: {
     throw new AppError('SERVICE_UNAVAILABLE', 'No bank-transfer provider is enabled.', 503);
   }
 
+  const existingAccounts = await db
+    .select()
+    .from(walletFundingAccounts)
+    .where(eq(walletFundingAccounts.userId, user.id));
+  const existingByProvider = new Map(existingAccounts.map((account) => [account.provider, account]));
+  const needsCreation = providers.filter((providerId) => {
+    const existing = existingByProvider.get(providerId);
+    return !existing || existing.status === 'failed';
+  });
+
+  if (needsCreation.length === 0) {
+    return providers.map((providerId) => {
+      const account = existingByProvider.get(providerId);
+      if (!account) throw new AppError('INTERNAL', 'Could not load a funding account.');
+      return publicAccount(account);
+    });
+  }
+
   const identity = await getVerifiedAccountDetails(input.sub);
   const name = identity.name ?? input.name.trim();
-  if (!identity.bvn || !name || !input.email.trim()) {
+  const bvn = identity.bvn;
+  if (!bvn || !name || !input.email.trim()) {
     throw new AppError(
       'VALIDATION_FAILED',
       'Verify your name and BVN in Spurs Accounts and add an email before creating funding accounts.',
@@ -48,26 +67,44 @@ export async function ensureWalletFundingAccounts(input: {
         provider: providerId,
       })
       .onConflictDoNothing({
-        target: [
-          walletFundingAccounts.clientId,
-          walletFundingAccounts.userId,
-          walletFundingAccounts.provider,
-        ],
+        target: [walletFundingAccounts.userId, walletFundingAccounts.provider],
       })
       .returning();
 
-    if (!created) {
-      const [existing] = await db
+    let reserved = created;
+    if (!reserved) {
+      let [existing] = await db
         .select()
         .from(walletFundingAccounts)
         .where(and(
-          eq(walletFundingAccounts.clientId, input.clientId),
           eq(walletFundingAccounts.userId, user.id),
           eq(walletFundingAccounts.provider, providerId),
         ))
         .limit(1);
       if (!existing) throw new AppError('INTERNAL', 'Could not load a funding account.');
-      return publicAccount(existing);
+      if (existing.status === 'failed') {
+        const existingId = existing.id;
+        const [reclaimed] = await db
+          .update(walletFundingAccounts)
+          .set({ status: 'creating', clientId: input.clientId, updatedAt: new Date() })
+          .where(and(
+            eq(walletFundingAccounts.id, existingId),
+            eq(walletFundingAccounts.status, 'failed'),
+          ))
+          .returning();
+        if (!reclaimed) {
+          const [current] = await db
+            .select()
+            .from(walletFundingAccounts)
+            .where(eq(walletFundingAccounts.id, existingId))
+            .limit(1);
+          if (!current) throw new AppError('INTERNAL', 'Could not reload a funding account.');
+          return publicAccount(current);
+        }
+        reserved = reclaimed;
+      } else {
+        return publicAccount(existing);
+      }
     }
 
     try {
@@ -75,7 +112,7 @@ export async function ensureWalletFundingAccounts(input: {
         userRef: input.sub,
         name,
         email: input.email.trim(),
-        bvn: identity.bvn,
+        bvn,
         phoneNumber: identity.phoneNumber ?? '',
       });
       if (
@@ -97,7 +134,7 @@ export async function ensureWalletFundingAccounts(input: {
           status: 'active',
           updatedAt: new Date(),
         })
-        .where(eq(walletFundingAccounts.id, created.id))
+        .where(eq(walletFundingAccounts.id, reserved.id))
         .returning();
       if (!saved) throw new AppError('INTERNAL', 'Could not save the funding account.');
       return publicAccount(saved);
@@ -107,7 +144,7 @@ export async function ensureWalletFundingAccounts(input: {
       await db
         .update(walletFundingAccounts)
         .set({ status: unknown ? 'unknown' : 'failed', updatedAt: new Date() })
-        .where(eq(walletFundingAccounts.id, created.id));
+        .where(eq(walletFundingAccounts.id, reserved.id));
       logger.error('permanent Wallet funding account creation failed', {
         provider: providerId,
         userId: user.id,

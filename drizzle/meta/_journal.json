@@ -141,6 +141,20 @@
       "when": 1797754244725,
       "tag": "0019_clammy_unicorn",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797758882195,
+      "tag": "0020_great_tattoo",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797759230596,
+      "tag": "0021_flashy_bug",
+      "breakpoints": true
     }
   ]
 }

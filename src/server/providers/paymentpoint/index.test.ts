@@ -42,6 +42,41 @@ describe('PaymentPoint provider', () => {
       providerRef: 'reserved-1',
     });
 
+    it('creates a permanent Wallet account from verified details without adding a payment amount', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        Response.json({
+          bankAccounts: [{
+            accountNumber: '1234567890',
+            accountName: 'Test User',
+            bankName: 'Sample Bank',
+            Reserved_Account_Id: 'reserved-permanent',
+          }],
+        }),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      const provider = createPaymentPointProvider(credentials);
+
+      await expect(provider.createFundingAccount({
+        userRef: 'accounts-sub-1',
+        name: 'Test User',
+        email: 'test@example.com',
+        bvn: '12345678901',
+        phoneNumber: '+2348012345678',
+      })).resolves.toMatchObject({
+        accountNumber: '1234567890',
+        providerRef: 'reserved-permanent',
+      });
+
+      const [, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(JSON.parse(String(options.body))).toMatchObject({
+        email: 'test@example.com',
+        idType: 'bvn',
+        idNumber: '12345678901',
+        businessId: 'test-business-id',
+      });
+      expect(JSON.parse(String(options.body))).not.toHaveProperty('amount');
+    });
+
     const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://api.paymentpoint.co/api/v1/createVirtualAccount');
     expect(JSON.parse(String(options.body))).toMatchObject({
