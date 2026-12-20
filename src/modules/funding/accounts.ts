@@ -22,7 +22,20 @@ export async function ensureWalletFundingAccounts(input: {
   if (input.product !== 'wallet') {
     throw new AppError('FORBIDDEN', 'This client cannot provision Wallet funding accounts.', 403);
   }
-  await assertUserActive(input.sub);
+  try {
+    await assertUserActive(input.sub);
+  } catch (error) {
+    if (error instanceof AppError && error.status === 503) {
+      throw new AppError(
+        'SERVICE_UNAVAILABLE',
+        'Accounts could not verify account status.',
+        503,
+        { stage: 'account_status' },
+        { cause: error },
+      );
+    }
+    throw error;
+  }
   const user = await provisionUser(input.sub);
   const providers = await getProvidersForMethod('bank_transfer');
   if (providers.length === 0) {
@@ -47,7 +60,22 @@ export async function ensureWalletFundingAccounts(input: {
     });
   }
 
-  const identity = await getVerifiedAccountDetails(input.sub);
+  let identity: Awaited<ReturnType<typeof getVerifiedAccountDetails>>;
+  try {
+    identity = await getVerifiedAccountDetails(input.sub);
+  } catch (error) {
+    if (error instanceof AppError && error.status === 503) {
+      logger.error('Wallet funding verified-identity lookup failed.', { error });
+      throw new AppError(
+        'SERVICE_UNAVAILABLE',
+        'Accounts could not provide verified identity details.',
+        503,
+        { stage: 'verified_identity' },
+        { cause: error },
+      );
+    }
+    throw error;
+  }
   const name = identity.name ?? input.name.trim();
   const bvn = identity.bvn;
   if (!bvn || !name || !input.email.trim()) {
