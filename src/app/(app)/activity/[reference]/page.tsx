@@ -22,7 +22,13 @@ export default async function ActivityReceiptPage({ params }: { params: Promise<
       <Card className="p-6">
         <div className="space-y-3">
           <p className="type-body-sm text-muted">{receipt.label}</p>
-          <AmountDisplay kobo={receipt.amount} size="xl" />
+          <AmountDisplay
+            kobo={receipt.currency ? undefined : receipt.amount}
+            amountMinor={receipt.currency ? receipt.amount : undefined}
+            currency={receipt.currency}
+            decimals={receipt.decimals}
+            size="xl"
+          />
           <p className="type-body-sm text-muted">{receipt.title}</p>
         </div>
       </Card>

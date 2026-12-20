@@ -156,10 +156,10 @@ Spurs product or approved merchant → authenticated checkout session → custom
 
 ### 6.9 Activity and payment detail
 
-- Activity includes merchant payments, completed transfers, and requests. Wallet funding remains in Wallet activity. Rewards remain with their owning service until it provides a reconciled contract.
+- Activity includes merchant payments, completed transfers, requests, and Wallet ledger events mirrored from Wallet. Wallet remains the source of truth for balances and crypto settlement; Pay-2 stores the unified activity history only. Rewards appear when Wallet records them in its ledger.
 - Each entry shows its type, counterparty/merchant, amount, state, and time in Africa/Lagos.
 - A detail/receipt shows the authoritative reference and status. Provider references and raw provider descriptions are never shown.
-- A mixed activity feed must not imply all items share one ledger or settlement state.
+- A mixed activity feed must not imply all items share one ledger or settlement state. Wallet activity is an idempotent mirror and never changes either app's balance ledger.
 
 ### 6.10 Settings
 

@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { AppError } from '@/lib/errors';
 import { db } from '@/server/db/client';
 import { walletActivityEvents } from '@/server/db/schema';
+import type { ServiceCaller } from './types';
 import { provisionUser } from './users';
 
 export interface WalletActivityInput {
@@ -37,9 +38,13 @@ function hashPayload(input: WalletActivityInput): string {
 }
 
 export async function recordWalletActivity(
-  clientId: string,
+  caller: ServiceCaller,
   input: WalletActivityInput,
 ): Promise<{ recorded: boolean }> {
+  if (caller.product !== 'wallet') {
+    throw new AppError('FORBIDDEN', 'Only the Wallet service can record Wallet activity.', 403);
+  }
+  const { clientId } = caller;
   const { id: userId } = await provisionUser(input.sub);
   const payloadHash = hashPayload(input);
   const key = and(
@@ -59,7 +64,7 @@ export async function recordWalletActivity(
     return { recorded: false };
   }
 
-  await db
+  const [inserted] = await db
     .insert(walletActivityEvents)
     .values({
       clientId,
@@ -77,7 +82,8 @@ export async function recordWalletActivity(
     })
     .onConflictDoNothing({
       target: [walletActivityEvents.clientId, walletActivityEvents.externalReference],
-    });
+    })
+    .returning({ id: walletActivityEvents.id });
 
   const [saved] = await db
     .select({ payloadHash: walletActivityEvents.payloadHash })
@@ -88,5 +94,5 @@ export async function recordWalletActivity(
   if (saved.payloadHash !== payloadHash) {
     throw new AppError('CONFLICT', 'This Wallet reference was already recorded with different details.');
   }
-  return { recorded: true };
+  return { recorded: Boolean(inserted) };
 }

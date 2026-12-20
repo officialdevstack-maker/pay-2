@@ -13,6 +13,7 @@ export {
   verifyWalletPin,
 } from './wallets';
 export { recordWalletActivity } from './wallet-activity';
+export { listUnifiedWalletActivity } from './unified-activity';
 export {
   parseActivityQuery,
   parseBody,

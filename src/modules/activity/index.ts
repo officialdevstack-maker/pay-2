@@ -49,6 +49,7 @@ export interface ActivityItem {
   href?: string;
   currency?: string;
   decimals?: number;
+  description?: string | null;
 }
 
 export interface Receipt extends ActivityItem {
@@ -97,6 +98,7 @@ function walletEventItem(row: typeof walletActivityEvents.$inferSelect): Activit
     amount: BigInt(row.amountMinor),
     currency: row.asset,
     decimals: row.decimals,
+    description: row.description,
     createdAt: row.occurredAt,
     kind: row.direction === 'credit' ? 'in' : 'out',
   };

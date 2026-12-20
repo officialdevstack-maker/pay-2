@@ -49,7 +49,15 @@ export default async function ActivityPage({
               key={item.reference}
               title={item.title}
               subtitle={`${item.label} · ${formatActivityTime(item.createdAt)}`}
-              trailing={<AmountDisplay kobo={item.amount} sign={item.kind} />}
+              trailing={
+                <AmountDisplay
+                  kobo={item.currency ? undefined : item.amount}
+                  amountMinor={item.currency ? item.amount : undefined}
+                  currency={item.currency}
+                  decimals={item.decimals}
+                  sign={item.kind}
+                />
+              }
               href={activityHref(item)}
             />
           ))}

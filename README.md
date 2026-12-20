@@ -27,7 +27,7 @@ Do these in order. Each step ends with the checklist in `ui-quality-checklist.md
 4. **Payment methods.** Wallet availability, tokenized saved cards, bank-transfer option.
 5. **Home.** Payment-method summary, actionable setup requirements, recent payments.
 6. **Checkout.** Private Spurs-product session, method selection, Wallet authorization, tokenized card, bank transfer, result states.
-7. **Activity and receipts.** Checkout payments only; Wallet funding remains in Wallet activity.
+7. **Activity and receipts.** Unified Pay-2 and mirrored Wallet history; Wallet remains the balance and crypto-settlement owner.
 8. **Settings.** Spurs Accounts profile link, appearance, sign out. Wallet PIN is owned by Wallet.
 9. **Polish.** Accessibility pass, reduced motion, PWA manifest and icons, offline shell.
 
@@ -37,6 +37,25 @@ Do these in order. Each step ends with the checklist in `ui-quality-checklist.md
 - Wallet authorization and funding service contracts; do not read Wallet's database.
 - A profile/verification read for actual checkout prerequisites. Do not use the legacy tag/PIN checklist.
 - Decisions listed in section 13 of `docs/product-spec.md`, especially Wallet debit/PIN ownership and card tokenization.
+
+## Unified Wallet activity
+
+Wallet owns its fiat and crypto balances and settlement ledger. Pay-2 stores a
+separate, idempotent mirror of Wallet transaction history so Wallet can show
+one activity view alongside Pay-2 checkout and transfer records. Mirrored
+activity is not used to calculate balances or settle funds.
+
+Register a confidential Accounts service client with `pay:service`, then map
+its exact client ID to `wallet` in `SERVICE_CLIENTS` (or Admin 2's Pay runtime
+configuration). Wallet posts ledger events to
+`POST /api/service/wallet/activity`; the same route's `GET` returns the unified
+history for the supplied Accounts subject. Both operations require an active
+service token, and the endpoints reject clients mapped to any product other
+than Wallet. Each write is idempotent by Wallet's stable transaction reference.
+
+Run Pay-2's normal Drizzle migration after adding `wallet_activity_events`.
+Wallet's README documents outbox setup and the optional idempotent one-time
+history backfill. Do not copy Wallet balances into Pay-2.
 
 ## Internal admin API
 
