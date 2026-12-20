@@ -12,15 +12,18 @@ export {
   transferFunds,
   verifyWalletPin,
 } from './wallets';
+export { recordWalletActivity } from './wallet-activity';
 export {
   parseActivityQuery,
   parseBody,
   fundingBody,
   parseIdempotencyKey,
+  parseUnifiedActivityQuery,
   parseSub,
   pinBody,
   readJson,
   subBody,
   transferBody,
+  walletActivityBody,
 } from './input';
 export type { ServiceCaller } from './types';

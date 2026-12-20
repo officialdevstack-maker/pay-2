@@ -13,6 +13,30 @@ export const fundingBody = z.strictObject({
   sub,
   amountKobo: z.string().regex(/^[1-9]\d{0,14}$/, 'Amount must be whole kobo above zero.'),
 });
+export const walletActivityBody = z.strictObject({
+  sub,
+  reference: z.string().regex(/^wtx_[a-f0-9]{20}$/),
+  asset: z.string().regex(/^[A-Z0-9]{2,12}$/),
+  decimals: z.number().int().min(0).max(18),
+  direction: z.enum(['credit', 'debit']),
+  amountMinor: z.string().regex(/^[1-9]\d{0,37}$/),
+  source: z.enum([
+    'top_up',
+    'gift_card',
+    'crypto_deposit',
+    'payment',
+    'withdrawal',
+    'transfer_in',
+    'transfer_out',
+    'conversion',
+    'task_reward',
+    'referral_bonus',
+    'signup_bonus',
+  ]),
+  relatedRef: z.string().max(200).nullish(),
+  description: z.string().max(500).nullish(),
+  occurredAt: z.string().datetime({ offset: true }),
+});
 export const transferBody = z.strictObject({
   fromSub: sub,
   toSub: sub,
@@ -48,6 +72,16 @@ export function parseIdempotencyKey(value: string | null): string {
     throw new AppError('BAD_REQUEST', 'A valid Idempotency-Key header is required.', 400);
   }
   return value;
+}
+
+export function parseUnifiedActivityQuery(params: URLSearchParams) {
+  const subValue = parseSub(params.get('sub'));
+  const limitRaw = params.get('limit');
+  if (limitRaw !== null && !/^\d{1,3}$/.test(limitRaw)) throw invalid('Invalid limit.', ['limit']);
+  return {
+    sub: subValue,
+    limit: limitRaw === null ? 200 : Math.min(Math.max(Number(limitRaw), 1), 200),
+  };
 }
 
 export function parseSub(value: string | null): string {

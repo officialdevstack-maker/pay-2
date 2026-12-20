@@ -6,6 +6,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -38,6 +39,35 @@ export const payUsers = pgTable(
     check('pay_users_phone_hash_chk', sql`${t.phoneHash} is null or ${t.phoneHash} ~ '^[a-f0-9]{64}$'`),
     index('pay_users_email_hash_idx').on(t.emailHash),
     index('pay_users_phone_hash_idx').on(t.phoneHash),
+  ],
+);
+
+export const walletActivityEvents = pgTable(
+  'wallet_activity_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    clientId: text('client_id').notNull(),
+    userId: uuid('user_id').notNull().references(() => payUsers.id, { onDelete: 'cascade' }),
+    externalReference: text('external_reference').notNull(),
+    asset: text('asset').notNull(),
+    decimals: integer('decimals').notNull(),
+    direction: text('direction').$type<'credit' | 'debit'>().notNull(),
+    amountMinor: numeric('amount_minor', { precision: 38, scale: 0 }).notNull(),
+    source: text('source').notNull(),
+    relatedReference: text('related_reference'),
+    description: text('description'),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    payloadHash: text('payload_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('wallet_activity_client_reference_uq').on(t.clientId, t.externalReference),
+    index('wallet_activity_user_occurred_idx').on(t.userId, t.occurredAt),
+    check('wallet_activity_asset_chk', sql`${t.asset} ~ '^[A-Z0-9]{2,12}$'`),
+    check('wallet_activity_decimals_chk', sql`${t.decimals} between 0 and 18`),
+    check('wallet_activity_direction_chk', sql`${t.direction} in ('credit', 'debit')`),
+    check('wallet_activity_amount_chk', sql`${t.amountMinor} > 0`),
+    check('wallet_activity_payload_hash_chk', sql`${t.payloadHash} ~ '^[a-f0-9]{64}$'`),
   ],
 );
 

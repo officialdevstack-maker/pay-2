@@ -4,12 +4,20 @@ import { alias } from 'drizzle-orm/pg-core';
 import { getCheckoutStatus, type PublicCheckoutStatus } from '@/modules/checkout';
 import { statusOf as requestStatusOf, type RequestStatus } from '@/modules/requests';
 import { db } from '@/server/db/client';
-import { checkoutAttempts, checkoutSessions, merchants, paymentRequests, payUsers, transferIntents } from '@/server/db/schema';
+import {
+  checkoutAttempts,
+  checkoutSessions,
+  merchants,
+  paymentRequests,
+  payUsers,
+  transferIntents,
+  walletActivityEvents,
+} from '@/server/db/schema';
 
 export const ACTIVITY_FILTERS = ['all', 'paid', 'pending'] as const;
 export type ActivityFilter = (typeof ACTIVITY_FILTERS)[number];
 
-export const ACTIVITY_SOURCES = ['checkout', 'transfer', 'request', 'funding', 'reward'] as const;
+export const ACTIVITY_SOURCES = ['checkout', 'transfer', 'request', 'funding', 'reward', 'wallet'] as const;
 export type ActivitySource = (typeof ACTIVITY_SOURCES)[number];
 
 export const parseFilter = (value: string | undefined): ActivityFilter =>
@@ -39,6 +47,8 @@ export interface ActivityItem {
   kind?: 'in' | 'out';
   entryId?: bigint;
   href?: string;
+  currency?: string;
+  decimals?: number;
 }
 
 export interface Receipt extends ActivityItem {
@@ -52,6 +62,45 @@ export const activityHref = (item: Pick<ActivityItem, 'reference' | 'href'>) =>
 type Person = { tag: string | null; displayName: string | null };
 const nameOf = (person: Person) => person.displayName ?? (person.tag ? `@${person.tag}` : 'A Spurs user');
 const SPY_REFERENCE = /^SPY_[A-Z0-9]{16}$/;
+const WALLET_TITLE: Record<string, string> = {
+  top_up: 'Wallet top-up',
+  gift_card: 'Gift card',
+  crypto_deposit: 'Crypto deposit',
+  payment: 'Wallet payment',
+  withdrawal: 'Wallet withdrawal',
+  transfer_in: 'Wallet transfer',
+  transfer_out: 'Wallet transfer',
+  conversion: 'Currency conversion',
+  task_reward: 'Wallet reward',
+  referral_bonus: 'Referral reward',
+  signup_bonus: 'Signup reward',
+};
+
+function walletEventLabel(source: string, direction: 'credit' | 'debit'): string {
+  if (source === 'top_up' || source === 'crypto_deposit' || source === 'gift_card') {
+    return source === 'top_up' ? 'Added money' : source === 'crypto_deposit' ? 'Crypto deposit' : 'Gift card';
+  }
+  if (source === 'transfer_in') return 'Received';
+  if (source === 'transfer_out') return 'Sent';
+  if (source === 'conversion') return direction === 'credit' ? 'Converted in' : 'Converted out';
+  if (source.endsWith('_bonus') || source === 'task_reward') return 'Reward';
+  return direction === 'credit' ? 'Received' : 'Paid';
+}
+
+function walletEventItem(row: typeof walletActivityEvents.$inferSelect): ActivityItem {
+  return {
+    source: 'wallet',
+    reference: row.externalReference,
+    title: WALLET_TITLE[row.source] ?? 'Wallet activity',
+    status: 'completed',
+    label: walletEventLabel(row.source, row.direction),
+    amount: BigInt(row.amountMinor),
+    currency: row.asset,
+    decimals: row.decimals,
+    createdAt: row.occurredAt,
+    kind: row.direction === 'credit' ? 'in' : 'out',
+  };
+}
 
 const sender = alias(payUsers, 'sender');
 const recipient = alias(payUsers, 'recipient');
@@ -220,15 +269,27 @@ async function listRequestItems(userId: string, filter: ActivityFilter, limit: n
   return rows.map((found) => requestItem(userId, found));
 }
 
+async function listWalletItems(userId: string, filter: ActivityFilter, limit: number): Promise<ActivityItem[]> {
+  if (filter === 'pending') return [];
+  const rows = await db
+    .select()
+    .from(walletActivityEvents)
+    .where(eq(walletActivityEvents.userId, userId))
+    .orderBy(desc(walletActivityEvents.occurredAt), desc(walletActivityEvents.id))
+    .limit(limit);
+  return rows.map(walletEventItem);
+}
+
 /* Feed and receipts */
 
 export async function listActivity(userId: string, filter: ActivityFilter = 'all', limit = 20): Promise<ActivityItem[]> {
-  const [checkout, transfers, requests] = await Promise.all([
+  const [checkout, transfers, requests, walletItems] = await Promise.all([
     listCheckout(userId, filter, limit),
     filter === 'pending' ? Promise.resolve([]) : listTransfers(userId, limit),
     listRequestItems(userId, filter, limit),
+    listWalletItems(userId, filter, limit),
   ]);
-  return [...checkout, ...transfers, ...requests]
+  return [...checkout, ...transfers, ...requests, ...walletItems]
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, limit);
 }
@@ -261,6 +322,23 @@ export async function getActivityReceipt(userId: string, reference: string): Pro
       description: row.session.description,
       kind: 'out',
     } satisfies Receipt;
+  }
+
+  const [walletEvent] = await db
+    .select()
+    .from(walletActivityEvents)
+    .where(and(
+      eq(walletActivityEvents.userId, userId),
+      eq(walletActivityEvents.externalReference, reference),
+    ))
+    .limit(1);
+  if (walletEvent) {
+    const item = walletEventItem(walletEvent);
+    return {
+      ...item,
+      method: 'Spurs Wallet',
+      description: walletEvent.description,
+    };
   }
 
   if (!SPY_REFERENCE.test(reference)) return null;
