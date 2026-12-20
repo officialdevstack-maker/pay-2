@@ -7,6 +7,7 @@ describe('proxy', () => {
     '/api/internal/admin/stats',
     '/api/webhooks/provider',
     '/api/cron/maintenance',
+    '/api/private/wallet/funding/accounts',
     '/api/merchant/checkout-sessions/SPY_ABCDEFGHJKMNPQRS',
     '/api/service/checkout/sessions',
     '/offline',

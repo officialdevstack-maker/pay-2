@@ -73,7 +73,7 @@ export async function ensureWalletFundingAccounts(input: {
 
     let reserved = created;
     if (!reserved) {
-      let [existing] = await db
+      const [existing] = await db
         .select()
         .from(walletFundingAccounts)
         .where(and(

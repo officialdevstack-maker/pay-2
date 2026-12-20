@@ -99,10 +99,14 @@ needed. Identity details are not stored or logged by Pay.
 
 Admin 2 can independently enable Flutterwave and PaymentPoint and assign methods.
 For Wallet bank transfers, Pay creates one permanent provider account per enabled
-provider in parallel and stores provider-specific account records. The Wallet
-service client must be registered with the `pay:service` scope and mapped to
-`wallet` in Admin 2's service-client grants. Pay requires verified identity details
-from Accounts for each provider account.
+provider in parallel and stores provider-specific account records. Wallet calls
+Pay's private funding-account route using `x-internal-secret`; configure
+`WALLET_INTERNAL_SECRET` in Admin 2 to match Wallet's `INTERNAL_API_SECRET`.
+The `pay:service` OAuth scope remains in use for other Wallet service APIs such as
+checkout and activity. Pay requires verified identity details from Accounts for
+each provider account.
+For local development without Admin 2's runtime config, set Pay's
+`INTERNAL_API_SECRET` to the same value as Wallet's.
 
 Flutterwave supports bank transfer plus Flutterwave-hosted card and USSD checkout.
 PaymentPoint is transfer-only in this integration; its card and USSD methods remain

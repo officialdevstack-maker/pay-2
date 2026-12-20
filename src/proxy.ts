@@ -17,6 +17,7 @@ export function proxy(request: NextRequest) {
     path.startsWith('/api/webhooks/') ||
     path.startsWith('/api/cron/') ||
     path.startsWith('/api/internal/') ||
+    path === '/api/private/wallet/funding/accounts' ||
     path.startsWith('/api/service/') ||
     path.startsWith('/api/merchant/checkout-sessions/')
   ) {

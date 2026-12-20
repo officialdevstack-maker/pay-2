@@ -17,6 +17,7 @@ const schema = z
     SERVICE_CLIENTS: z.string().default(''),
     ADMIN_CONFIG_URL: z.union([z.url(), z.literal('')]).default(''),
     ADMIN_BOOTSTRAP_SECRET: z.string().default(''),
+    INTERNAL_API_SECRET: z.string().default(''),
     NOTIFICATIONS_SERVICE_URL: z.union([z.url(), z.literal('')]).default(''),
     NOTIFICATIONS_SERVICE_API_KEY: z.string().default(''),
     PAYMENTS_WEBHOOK_TOKEN: z.string().default(''),
